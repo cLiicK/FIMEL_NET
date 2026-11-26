@@ -126,11 +126,8 @@ namespace Fimel.Site.Services
                     .Replace("{{profesional}}", nombreProfesional)
                     .Replace("{{fecha_cita}}", fechaCita)
                     .Replace("{{hora_cita}}", horaCita)
-                    // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar (y quitar las 2 líneas de abajo)
-                    // .Replace("{{direccion}}", VideoconsultaSite.Ubicacion(cita, direccion))
-                    // .Replace("{{bloque_videoconsulta}}", VideoconsultaSite.BloqueCorreo(cita, _config["URL_SITIO"]))
-                    .Replace("{{direccion}}", direccion)
-                    .Replace("{{bloque_videoconsulta}}", string.Empty)
+                    .Replace("{{direccion}}", VideoconsultaSite.Ubicacion(cita, direccion))
+                    .Replace("{{bloque_videoconsulta}}", VideoconsultaSite.BloqueCorreo(cita, _config["URL_SITIO"]))
                     .Replace("{{bloque_acciones}}", BloqueAcciones(cita, logger));
 
                 string logoEfectivo = logoPath;
@@ -206,17 +203,16 @@ namespace Fimel.Site.Services
             // entonces se usa esa plantilla y el token de la sala va como sufijo del 3er botón.
             string plantilla = WhatsAppCloud.PlantillaRecordatorioCita;
             string ubicacion = profesional?.Institucion?.Dirección ?? "la consulta";
-            // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
-            // if (cita.EsVideoconsulta)
-            // {
-            //     ubicacion = "videoconsulta (el link está en tu correo)";
-            //     if (!string.IsNullOrWhiteSpace(WhatsAppCloud.PlantillaRecordatorioVideoconsulta) && !string.IsNullOrWhiteSpace(cita.VideoToken))
-            //     {
-            //         plantilla = WhatsAppCloud.PlantillaRecordatorioVideoconsulta!;
-            //         ubicacion = "videoconsulta";
-            //         botones.Add(cita.VideoToken!);
-            //     }
-            // }
+            if (cita.EsVideoconsulta)
+            {
+                ubicacion = "videoconsulta (el link está en tu correo)";
+                if (!string.IsNullOrWhiteSpace(WhatsAppCloud.PlantillaRecordatorioVideoconsulta) && !string.IsNullOrWhiteSpace(cita.VideoToken))
+                {
+                    plantilla = WhatsAppCloud.PlantillaRecordatorioVideoconsulta!;
+                    ubicacion = "videoconsulta";
+                    botones.Add(cita.VideoToken!);
+                }
+            }
 
             var (ok, detalle) = await WhatsAppCloud.EnviarPlantillaAsync(
                 telefono,

@@ -39,7 +39,7 @@ namespace Fimel.Site.Controllers
                 cfg.Usuario.Institucion = _api.Get<Instituciones>($"Instituciones/{cfg.Usuario.IdInstitucion}");
 
             ViewBag.Token = token;
-            // ViewBag.VideoconsultaHabilitada = Fimel.Site.Services.VideoconsultaSite.Habilitada(_api); // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+            ViewBag.VideoconsultaHabilitada = Fimel.Site.Services.VideoconsultaSite.Habilitada(_api);
             return View(cfg);
         }
 
@@ -218,10 +218,8 @@ namespace Fimel.Site.Controllers
                     CorreoPaciente = correo,
                     Telefono = telefono,
                     Nota = nota,
-                    // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
-                    // // Solo si la videoconsulta está habilitada (el checkbox no se muestra si no)
-                    // EsVideoconsulta = esVideoconsulta && Fimel.Site.Services.VideoconsultaSite.Habilitada(_api),
-                    EsVideoconsulta = false,
+                    // Solo si la videoconsulta está habilitada (el checkbox no se muestra si no)
+                    EsVideoconsulta = esVideoconsulta && Fimel.Site.Services.VideoconsultaSite.Habilitada(_api),
                     Usuario = profesional
                 };
 
@@ -300,11 +298,8 @@ namespace Fimel.Site.Controllers
                 .Replace("{{profesional}}", nombreProfesional)
                 .Replace("{{fecha_cita}}", fechaCita)
                 .Replace("{{hora_cita}}", horaCita)
-                // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar (y quitar las 2 líneas de abajo)
-                // .Replace("{{direccion}}", Fimel.Site.Services.VideoconsultaSite.Ubicacion(cita, direccion))
-                // .Replace("{{bloque_videoconsulta}}", Fimel.Site.Services.VideoconsultaSite.BloqueCorreo(cita, _urlSitio));
-                .Replace("{{direccion}}", direccion)
-                .Replace("{{bloque_videoconsulta}}", string.Empty);
+                .Replace("{{direccion}}", Fimel.Site.Services.VideoconsultaSite.Ubicacion(cita, direccion))
+                .Replace("{{bloque_videoconsulta}}", Fimel.Site.Services.VideoconsultaSite.BloqueCorreo(cita, _urlSitio));
 
             var correo = new EnvioCorreo
             {
@@ -413,9 +408,7 @@ namespace Fimel.Site.Controllers
             var correo = new EnvioCorreo
             {
                 Destinatarios = new List<string> { profesional.Email },
-                // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
-                // Asunto = $"Nueva {(cita.EsVideoconsulta ? "videoconsulta" : "cita")} agendada — {cita.FechaHoraInicio:dd/MM/yyyy HH:mm}",
-                Asunto = $"Nueva cita agendada — {cita.FechaHoraInicio:dd/MM/yyyy HH:mm}",
+                Asunto = $"Nueva {(cita.EsVideoconsulta ? "videoconsulta" : "cita")} agendada — {cita.FechaHoraInicio:dd/MM/yyyy HH:mm}",
                 CuerpoCorreo = html
             };
 

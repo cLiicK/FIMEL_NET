@@ -161,7 +161,7 @@ var ModuloHorarioCita = (function () {
                 $('#correoCitaNuevo').val('');
                 $('#telefonoCitaNuevo').val('');
                 $('#notaCitaNuevo').val('');
-                // $('#chkVideoconsultaNuevo').prop('checked', false); // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+                $('#chkVideoconsultaNuevo').prop('checked', false);
             });
 
             $('#selectProfesional').off('change').on('change', function () {
@@ -405,11 +405,10 @@ var ModuloHorarioCita = (function () {
                     $('#notaCita').val(info.event.extendedProps.nota);
                     $('#idCitaModal').val(info.event.extendedProps.idCita);
 
-                    // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
-                    // // Videoconsulta: el switch se muestra si está habilitada en el servidor o si la cita ya lo era (para poder quitarlo)
-                    // var esVideo = info.event.extendedProps.esVideoconsulta === true;
-                    // $('#chkVideoconsultaCita').prop('checked', esVideo);
-                    // $('#divVideoconsultaCita').toggleClass('d-none', !esVideo && $('#hdnVideoconsultaHabilitada').val() !== '1');
+                    // Videoconsulta: el switch se muestra si está habilitada en el servidor o si la cita ya lo era (para poder quitarlo)
+                    var esVideo = info.event.extendedProps.esVideoconsulta === true;
+                    $('#chkVideoconsultaCita').prop('checked', esVideo);
+                    $('#divVideoconsultaCita').toggleClass('d-none', !esVideo && $('#hdnVideoconsultaHabilitada').val() !== '1');
 
                     // Campos siempre deshabilitados al abrir
                     $('#fechaCita, #horaInicioCita, #horaTerminoCita, #tipoDocCita, #numDocCita').prop('disabled', true);
@@ -419,7 +418,7 @@ var ModuloHorarioCita = (function () {
                     $('#btnGuardarModificacionCita').hide();
                     $('#btnCancelarModificacion').hide();
                     $('#btnIniciarCitaModal').show();
-                    // $('#btnIniciarVideoconsultaModal').toggle(esVideo); // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+                    $('#btnIniciarVideoconsultaModal').toggle(esVideo);
                     $('#btnEliminarCitaModal').show();
 
                     $('#modalEvento').modal('show');
@@ -979,7 +978,7 @@ var ModuloHorarioCita = (function () {
                 CorreoPaciente: $('#correoCitaNuevo').val(),
                 Telefono: $('#telefonoCitaNuevo').val(),
                 Nota: $('#notaCitaNuevo').val(),
-                // EsVideoconsulta: $('#chkVideoconsultaNuevo').is(':checked'), // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+                EsVideoconsulta: $('#chkVideoconsultaNuevo').is(':checked'),
             }
 
 
@@ -1209,10 +1208,10 @@ var ModuloHorarioCita = (function () {
             $('#correoCita').prop('disabled', false);
             $('#telefonoCita').prop('disabled', false);
             $('#notaCita').prop('disabled', false);
-            // $('#chkVideoconsultaCita').prop('disabled', false); // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+            $('#chkVideoconsultaCita').prop('disabled', false);
 
             $('#btnModificarCitaModal').hide();
-            // $('#btnIniciarVideoconsultaModal').hide(); // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+            $('#btnIniciarVideoconsultaModal').hide();
             $('#btnGuardarModificacionCita').show();
             $('#btnCancelarModificacion').show();
             $('#btnIniciarCitaModal').hide();
@@ -1227,7 +1226,7 @@ var ModuloHorarioCita = (function () {
             $('#btnGuardarModificacionCita').hide();
             $('#btnCancelarModificacion').hide();
             $('#btnIniciarCitaModal').show();
-            // $('#btnIniciarVideoconsultaModal').toggle($('#chkVideoconsultaCita').is(':checked')); // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+            $('#btnIniciarVideoconsultaModal').toggle($('#chkVideoconsultaCita').is(':checked'));
             $('#btnEliminarCitaModal').show();
         },
 
@@ -1287,7 +1286,7 @@ var ModuloHorarioCita = (function () {
                 CorreoPaciente: $('#correoCita').val(),
                 Telefono: $('#telefonoCita').val(),
                 Nota: $('#notaCita').val(),
-                // EsVideoconsulta: $('#chkVideoconsultaCita').is(':checked'), // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+                EsVideoconsulta: $('#chkVideoconsultaCita').is(':checked'),
             }
 
             Swal.fire({

@@ -65,7 +65,7 @@ namespace Fimel.Site.Controllers
 
             // Pasar el perfil del usuario a la vista
             ViewBag.EsEspecialista = usuario.TienePerfil(EnumPerfiles.Especialista);
-            // ViewBag.VideoconsultaHabilitada = Fimel.Site.Services.VideoconsultaSite.Habilitada(APIBase); // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+            ViewBag.VideoconsultaHabilitada = Fimel.Site.Services.VideoconsultaSite.Habilitada(APIBase);
 
             HttpContext.Session.SetString("HorarioUser", JsonSerializer.Serialize(vm.HorariosAtencion));
 
@@ -99,9 +99,7 @@ namespace Fimel.Site.Controllers
                 bool confirmada = cita.EstadoConfirmacion == "Confirmada";
                 string color = confirmada ? "#4CAF7D" : "#75BDE0";
 
-                // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar (ícono 🎥 en el calendario)
-                // string titulo = (confirmada ? "✓ " : "") + (cita.EsVideoconsulta ? "🎥 " : "") + cita.NombrePaciente;
-                string titulo = (confirmada ? "✓ " : "") + cita.NombrePaciente;
+                string titulo = (confirmada ? "✓ " : "") + (cita.EsVideoconsulta ? "🎥 " : "") + cita.NombrePaciente;
 
                 jsonEventos.Add(new
                 {
@@ -617,9 +615,7 @@ namespace Fimel.Site.Controllers
             var correo = new EnvioCorreo
             {
                 Destinatarios = new List<string> { profesional.Email },
-                // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
-                // Asunto = $"Nueva {(cita.EsVideoconsulta ? "videoconsulta" : "cita")} agendada — {cita.FechaHoraInicio:dd/MM/yyyy HH:mm}",
-                Asunto = $"Nueva cita agendada — {cita.FechaHoraInicio:dd/MM/yyyy HH:mm}",
+                Asunto = $"Nueva {(cita.EsVideoconsulta ? "videoconsulta" : "cita")} agendada — {cita.FechaHoraInicio:dd/MM/yyyy HH:mm}",
                 CuerpoCorreo = html
             };
 
@@ -660,11 +656,8 @@ namespace Fimel.Site.Controllers
                     ["{{profesional}}"] = nombreProfesional,
                     ["{{fecha_cita}}"] = fechaCita,
                     ["{{hora_cita}}"] = horaCita,
-                    // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar (y quitar las 2 líneas de abajo)
-                    // ["{{direccion}}"] = Fimel.Site.Services.VideoconsultaSite.Ubicacion(cita, direccionInstitucion),
-                    // ["{{bloque_videoconsulta}}"] = Fimel.Site.Services.VideoconsultaSite.BloqueCorreo(cita, urlSitio),
-                    ["{{direccion}}"] = direccionInstitucion,
-                    ["{{bloque_videoconsulta}}"] = string.Empty,
+                    ["{{direccion}}"] = Fimel.Site.Services.VideoconsultaSite.Ubicacion(cita, direccionInstitucion),
+                    ["{{bloque_videoconsulta}}"] = Fimel.Site.Services.VideoconsultaSite.BloqueCorreo(cita, urlSitio),
                 };
 
                 foreach (var kv in dataHtml)
@@ -838,7 +831,7 @@ namespace Fimel.Site.Controllers
                 // Guardar el ID del usuario seleccionado en la sesión para usar en las operaciones
                 HttpContext.Session.SetString("UsuarioSeleccionado", idUsuario.ToString());
 
-                // ViewBag.VideoconsultaHabilitada = Fimel.Site.Services.VideoconsultaSite.Habilitada(APIBase); // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+                ViewBag.VideoconsultaHabilitada = Fimel.Site.Services.VideoconsultaSite.Habilitada(APIBase);
 
                 return PartialView("_PartialContenedorAgenda", vm);
             }

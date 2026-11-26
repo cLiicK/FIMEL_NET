@@ -19,11 +19,11 @@ namespace Fimel.Api.Controllers
         private readonly IVideoProveedor _video;
 
         /// <summary>
-        /// VIDEOCONSULTA OCULTA (2026-11) - poner en false para reactivar.
+        /// VIDEOCONSULTA OCULTA (2026-11) - en false = videoconsulta activa (poner en true para volver a ocultarla).
         /// Mientras esté en true la API ignora EsVideoconsulta al crear/modificar citas (siempre false) y no crea salas,
         /// aunque Videoconsulta:Habilitada esté en true.
         /// </summary>
-        private static readonly bool VideoconsultaOculta = true;
+        private static readonly bool VideoconsultaOculta = false;
 
         public CitasController(FimelDbContext context, IConfiguration configuration, IVideoProveedor video)
         {
