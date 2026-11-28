@@ -10,7 +10,7 @@ namespace Fimel.Api.Services.Video
 {
     /// <summary>
     /// Salas de Daily (daily.co) vía REST API: https://docs.daily.co/reference/rest-api
-    /// Cada cita tiene una sala privada (solo se entra con token) que abre 15 min antes y se cierra 30 min después,
+    /// Cada cita tiene una sala privada (solo se entra con token) que abre 5 min antes y se cierra 10 min después,
     /// expulsando a quien siga dentro. El paciente entra con un token de invitado y el profesional con uno de dueño.
     /// </summary>
     public class DailyVideoProveedor : IVideoProveedor

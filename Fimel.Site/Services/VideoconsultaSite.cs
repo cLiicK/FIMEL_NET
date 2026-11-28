@@ -91,7 +91,7 @@ namespace Fimel.Site.Services
             return $@"<table role=""presentation"" cellspacing=""0"" cellpadding=""0"" width=""100%"" style=""margin:6px 0 14px 0; background:#eef7fb; border-radius:10px;"">
                                 <tr><td style=""padding:16px 18px; font-family:Arial,Helvetica,sans-serif; font-size:14px; color:#333; line-height:1.5;"">
                                     <strong style=""color:#0d86b3;"">Esta cita es una videoconsulta.</strong><br>
-                                    Entra desde tu celular o computador con cámara y micrófono. La sala se abre a las {apertura} (15 minutos antes).
+                                    Entra desde tu celular o computador con cámara y micrófono. La sala se abre a las {apertura} (5 minutos antes).
                                     <div style=""margin-top:12px;"">
                                         <a class=""btn"" href=""{url}"" target=""_blank""
                                            style=""background:#0d86b3; color:#ffffff; text-decoration:none; padding:12px 20px; border-radius:8px; font-weight:700; display:inline-block;"">Unirse a la videoconsulta</a>

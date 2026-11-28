@@ -34,7 +34,7 @@
                         <div class="caja">
                             <h4>La sala se abrirá a las</h4>
                             <div class="hora">@Model.HoraApertura</div>
-                            <p class="mb-0">15 minutos antes de la cita. Esta página se actualizará sola.</p>
+                            <p class="mb-0">5 minutos antes de la cita. Esta página se actualizará sola.</p>
                         </div>
                         break;
                     case VideoconsultaVM.EstadoSala.SinSala:
@@ -53,7 +53,7 @@
                     case VideoconsultaVM.EstadoSala.Finalizada:
                         <div class="caja">
                             <h4>La videoconsulta finalizó</h4>
-                            <p class="mb-0">La sala se cerró 30 minutos después del término de la cita.</p>
+                            <p class="mb-0">La sala se cerró 10 minutos después del término de la cita.</p>
                         </div>
                         break;
                 }
@@ -112,7 +112,7 @@
                     <hr />
                     <p class="text-muted small mb-0">
                         El paciente entra desde el botón "Unirse a la videoconsulta" de su correo de confirmación o recordatorio.
-                        La sala abre a las @Model.HoraApertura y se cierra 30 minutos después del término.
+                        La sala abre a las @Model.HoraApertura y se cierra 10 minutos después del término.
                     </p>
                 </div>
             </div>
