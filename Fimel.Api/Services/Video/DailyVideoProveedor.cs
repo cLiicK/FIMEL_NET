@@ -58,6 +58,9 @@ namespace Fimel.Api.Services.Video
                     exp,
                     eject_at_room_exp = true,
                     enable_prejoin_ui = true,
+                    // Botón Picture-in-Picture en Daily Prebuilt: el video queda flotando sobre otras pestañas y
+                    // programas (Chrome/Edge/Safari) sin reconectar la llamada
+                    enable_pip_ui = true,
                     lang = "es"
                     // enable_recording no se define: sin grabación
                 }

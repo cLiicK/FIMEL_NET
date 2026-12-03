@@ -390,7 +390,8 @@ namespace Fimel.Site.Controllers
         public IActionResult Videoconsulta(int id)
         {
             Usuarios usuario = new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
-            if (usuario == null) return RedirectToAction("Index", "Login");
+            // Sin sesión (p.ej. desde el link del correo): login y de vuelta a esta misma página
+            if (usuario == null) return RedirectToAction("Login", "Login", new { returnUrl = Url.Action("Videoconsulta", "Horario", new { id }) });
 
             try
             {
@@ -609,7 +610,8 @@ namespace Fimel.Site.Controllers
                 .Replace("{{telefono}}", cita.Telefono ?? "No indicado")
                 .Replace("{{fecha_cita}}", fechaCita)
                 .Replace("{{hora_cita}}", horaCita)
-                .Replace("{{nota}}", string.IsNullOrEmpty(cita.Nota) ? "Sin nota" : cita.Nota);
+                .Replace("{{nota}}", string.IsNullOrEmpty(cita.Nota) ? "Sin nota" : cita.Nota)
+                .Replace("{{bloque_videoconsulta}}", Fimel.Site.Services.VideoconsultaSite.BloqueCorreoProfesional(cita, urlSitio));
 
             var correo = new EnvioCorreo
             {

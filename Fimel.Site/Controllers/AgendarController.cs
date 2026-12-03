@@ -403,7 +403,8 @@ namespace Fimel.Site.Controllers
                 .Replace("{{telefono}}", cita.Telefono ?? "No indicado")
                 .Replace("{{fecha_cita}}", fechaCita)
                 .Replace("{{hora_cita}}", horaCita)
-                .Replace("{{nota}}", string.IsNullOrEmpty(cita.Nota) ? "Sin nota" : cita.Nota);
+                .Replace("{{nota}}", string.IsNullOrEmpty(cita.Nota) ? "Sin nota" : cita.Nota)
+                .Replace("{{bloque_videoconsulta}}", Fimel.Site.Services.VideoconsultaSite.BloqueCorreoProfesional(cita, _urlSitio));
 
             var correo = new EnvioCorreo
             {

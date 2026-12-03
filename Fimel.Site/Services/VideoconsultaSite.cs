@@ -80,6 +80,38 @@ namespace Fimel.Site.Services
         public static string Ubicacion(Cita cita, string direccion) =>
             cita.EsVideoconsulta ? "Videoconsulta (en línea)" : direccion;
 
+        /// <summary>
+        /// Fila con el botón "Iniciar videoconsulta" para el correo de nueva cita al profesional. Apunta a la vista del
+        /// profesional en Fimel (pide login y valida que sea el profesional de la cita), nunca al link de la sala con
+        /// token de dueño. Vacío si no es videoconsulta.
+        /// </summary>
+        public static string BloqueCorreoProfesional(Cita cita, string? urlSitio)
+        {
+            if (!cita.EsVideoconsulta || cita.Id <= 0 || string.IsNullOrWhiteSpace(urlSitio)) return string.Empty;
+
+            string url = $"{urlSitio.TrimEnd('/')}/Horario/Videoconsulta/{cita.Id}";
+            string apertura = VideoconsultaHorario.Apertura(cita.FechaHoraInicio).ToString("HH:mm");
+            int minutos = (int)VideoconsultaHorario.AperturaAntes.TotalMinutes;
+
+            return $@"<tr>
+                        <td style=""padding:0 26px 20px 26px; font-family:Arial,Helvetica,sans-serif;"">
+                            <table role=""presentation"" width=""100%"" style=""background:#eef7fb; border-radius:10px;"">
+                                <tr><td style=""padding:16px 20px; font-size:14px; color:#333; line-height:1.5;"">
+                                    <strong style=""color:#0d86b3;"">🎥 Esta cita es una videoconsulta.</strong><br>
+                                    La sala se abre a las {apertura} ({minutos} minutos antes). Entra con tu usuario de Fimel; el paciente recibe su propio link.
+                                    <div style=""margin-top:12px;"">
+                                        <a href=""{url}"" target=""_blank""
+                                           style=""background:#0d86b3; color:#ffffff; text-decoration:none; padding:12px 20px; border-radius:8px; font-weight:700; display:inline-block;"">Iniciar videoconsulta</a>
+                                    </div>
+                                    <div style=""margin-top:10px; font-size:12px; color:#7a8794;"">
+                                        Si el botón no funciona, copia este enlace: <a href=""{url}"" style=""color:#0d86b3; word-break:break-all;"">{url}</a>
+                                    </div>
+                                </td></tr>
+                            </table>
+                        </td>
+                    </tr>";
+        }
+
         /// <summary>Botón "Unirse a la videoconsulta" para los correos de confirmación y recordatorio. Vacío si no es videoconsulta.</summary>
         public static string BloqueCorreo(Cita cita, string? urlSitio)
         {

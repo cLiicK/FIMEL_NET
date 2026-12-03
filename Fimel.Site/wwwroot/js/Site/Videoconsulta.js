@@ -7,6 +7,15 @@ var ModuloVideoconsulta = (function () {
     var frame = null;
     var MAX_TIMEOUT = 2147483647; // setTimeout no acepta más (~24,8 días)
 
+    // Picture-in-Picture (botón de Daily Prebuilt, sala con enable_pip_ui): mientras el video está en la ventanita
+    // flotante, la página tapa y achica su propio video para no tener dos a la vez. El iframe de Daily sigue vivo
+    // (no se oculta con display:none ni se saca del DOM: eso cortaría el PiP o reconectaría la llamada).
+    function pipActivo(activo) {
+        var $caja = $('#contenedorVideo').parent();
+        $caja.toggleClass('video-en-pip', activo);
+        $('#panelVideoPip').toggleClass('d-none', !activo);
+    }
+
     function mostrar(id) {
         $('#panelVideoSalida, #panelVideoFinalizada').addClass('d-none');
         if (id) $(id).removeClass('d-none');
@@ -38,7 +47,11 @@ var ModuloVideoconsulta = (function () {
                 showFullscreenButton: true
             });
 
+            frame.on('pip-started', function () { pipActivo(true); });
+            frame.on('pip-stopped', function () { pipActivo(false); });
+
             frame.on('left-meeting', function () {
+                pipActivo(false);
                 $('#contenedorVideo').addClass('d-none');
                 mostrar('#panelVideoSalida');
             });
@@ -81,6 +94,11 @@ var ModuloVideoconsulta = (function () {
                 if (msCierre < MAX_TIMEOUT) setTimeout(finalizar, msCierre);
                 unirse();
             }
+        },
+
+        // "Mostrar aquí también": destapa el video de la página sin cerrar la ventanita flotante
+        MostrarAqui: function () {
+            pipActivo(false);
         },
 
         VolverAEntrar: function () {
