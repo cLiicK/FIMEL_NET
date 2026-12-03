@@ -1,9 +1,6 @@
 using iText.Kernel.Pdf;
 using iText.Kernel.Pdf.Xobject;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace Fimel.Utils
 {
@@ -64,12 +61,12 @@ namespace Fimel.Utils
 
         private static byte[]? ComprimirImagen(byte[] contenido, long objetivo)
         {
-            using Image<Rgb24> imagen = CargarSinTransparencia(contenido);
+            using SKBitmap imagen = CargarSinTransparencia(contenido);
             byte[]? masChico = null;
 
             foreach (int dimension in DimensionesImagen)
             {
-                using Image<Rgb24> redimensionada = Redimensionar(imagen, dimension);
+                using SKBitmap redimensionada = Redimensionar(imagen, dimension);
                 foreach (int calidad in CalidadesImagen)
                 {
                     byte[] jpg = CodificarJpeg(redimensionada, calidad);
@@ -84,36 +81,68 @@ namespace Fimel.Utils
         }
 
         /// <summary>Carga la imagen, la orienta según EXIF (fotos de celular) y aplana la transparencia sobre blanco.</summary>
-        private static Image<Rgb24> CargarSinTransparencia(byte[] contenido)
+        /// <remarks>El JPEG que se genera después no lleva metadatos (EXIF/IPTC/XMP): Skia no los copia.</remarks>
+        private static SKBitmap CargarSinTransparencia(byte[] contenido)
         {
-            using Image<Rgba32> rgba = Image.Load<Rgba32>(contenido);
-            rgba.Mutate(x => x.AutoOrient().BackgroundColor(Color.White));
-            Image<Rgb24> rgb = rgba.CloneAs<Rgb24>();
-            rgb.Metadata.ExifProfile = null;
-            rgb.Metadata.IptcProfile = null;
-            rgb.Metadata.XmpProfile = null;
-            return rgb;
-        }
+            using SKData datos = SKData.CreateCopy(contenido);
+            using SKCodec codec = SKCodec.Create(datos)
+                ?? throw new InvalidOperationException("Formato de imagen no soportado.");
 
-        private static Image<Rgb24> Redimensionar(Image<Rgb24> imagen, int dimensionMaxima)
-        {
-            Image<Rgb24> copia = imagen.Clone();
-            if (imagen.Width > dimensionMaxima || imagen.Height > dimensionMaxima)
+            int ancho = codec.Info.Width, alto = codec.Info.Height;
+            var infoOrigen = new SKImageInfo(ancho, alto, SKColorType.Rgba8888, SKAlphaType.Premul);
+            using var original = new SKBitmap(infoOrigen);
+            SKCodecResult resultado = codec.GetPixels(infoOrigen, original.GetPixels());
+            if (resultado != SKCodecResult.Success && resultado != SKCodecResult.IncompleteInput)
+                throw new InvalidOperationException($"No se pudo decodificar la imagen ({resultado}).");
+
+            SKEncodedOrigin origen = codec.EncodedOrigin;
+            bool girada = origen is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop
+                                 or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+
+            var destino = new SKBitmap(new SKImageInfo(girada ? alto : ancho, girada ? ancho : alto, SKColorType.Rgba8888, SKAlphaType.Opaque));
+            using (var canvas = new SKCanvas(destino))
             {
-                copia.Mutate(x => x.Resize(new ResizeOptions
-                {
-                    Mode = ResizeMode.Max,
-                    Size = new Size(dimensionMaxima, dimensionMaxima)
-                }));
+                canvas.Clear(SKColors.White);
+                canvas.SetMatrix(MatrizOrientacion(origen, ancho, alto));
+                canvas.DrawBitmap(original, 0, 0);
             }
-            return copia;
+            return destino;
         }
 
-        private static byte[] CodificarJpeg(Image<Rgb24> imagen, int calidad)
+        /// <summary>Transformación que lleva la imagen tal como viene codificada a su orientación visual (tag EXIF Orientation).</summary>
+        private static SKMatrix MatrizOrientacion(SKEncodedOrigin origen, float ancho, float alto) => origen switch
         {
-            using var ms = new MemoryStream();
-            imagen.SaveAsJpeg(ms, new JpegEncoder { Quality = calidad });
-            return ms.ToArray();
+            //                                    scaleX skewX transX  skewY scaleY transY
+            SKEncodedOrigin.TopRight    => new SKMatrix(-1, 0, ancho,  0,  1, 0,     0, 0, 1), // espejo horizontal
+            SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, ancho,  0, -1, alto,  0, 0, 1), // 180°
+            SKEncodedOrigin.BottomLeft  => new SKMatrix( 1, 0, 0,      0, -1, alto,  0, 0, 1), // espejo vertical
+            SKEncodedOrigin.LeftTop     => new SKMatrix( 0, 1, 0,      1,  0, 0,     0, 0, 1), // transpuesta
+            SKEncodedOrigin.RightTop    => new SKMatrix( 0, -1, alto,  1,  0, 0,     0, 0, 1), // 90° horario
+            SKEncodedOrigin.RightBottom => new SKMatrix( 0, -1, alto, -1,  0, ancho, 0, 0, 1), // transversa
+            SKEncodedOrigin.LeftBottom  => new SKMatrix( 0, 1, 0,     -1,  0, ancho, 0, 0, 1), // 90° antihorario
+            _ => SKMatrix.Identity
+        };
+
+        private static SKBitmap Redimensionar(SKBitmap imagen, int dimensionMaxima)
+        {
+            if (imagen.Width <= dimensionMaxima && imagen.Height <= dimensionMaxima)
+                return imagen.Copy();
+
+            double escala = Math.Min((double)dimensionMaxima / imagen.Width, (double)dimensionMaxima / imagen.Height);
+            var info = new SKImageInfo(
+                Math.Max(1, (int)Math.Round(imagen.Width * escala)),
+                Math.Max(1, (int)Math.Round(imagen.Height * escala)),
+                SKColorType.Rgba8888, SKAlphaType.Opaque);
+
+            return imagen.Resize(info, new SKSamplingOptions(SKCubicResampler.Mitchell))
+                ?? throw new InvalidOperationException("No se pudo redimensionar la imagen.");
+        }
+
+        private static byte[] CodificarJpeg(SKBitmap imagen, int calidad)
+        {
+            using SKData jpg = imagen.Encode(SKEncodedImageFormat.Jpeg, calidad)
+                ?? throw new InvalidOperationException("No se pudo codificar la imagen como JPEG.");
+            return jpg.ToArray();
         }
 
         #endregion
@@ -219,8 +248,8 @@ namespace Fimel.Utils
             var xobject = new PdfImageXObject(stream);
             byte[] bytesImagen = xobject.GetImageBytes();
 
-            using Image<Rgb24> imagen = CargarSinTransparencia(bytesImagen);
-            using Image<Rgb24> redimensionada = Redimensionar(imagen, dimensionMaxima);
+            using SKBitmap imagen = CargarSinTransparencia(bytesImagen);
+            using SKBitmap redimensionada = Redimensionar(imagen, dimensionMaxima);
             byte[] jpg = CodificarJpeg(redimensionada, calidad);
 
             if (jpg.Length >= stream.GetLength())
