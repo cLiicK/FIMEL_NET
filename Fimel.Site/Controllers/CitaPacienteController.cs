@@ -127,7 +127,7 @@ namespace Fimel.Site.Controllers
 <p>El horario quedó libre en tu agenda.</p>
 <p style=""color:#7a8794; font-size:12px;"">Correo automático de FIMEL.</p></div>";
 
-            new Utileria().EnviarCorreo(new EnvioCorreo
+            new Utileria().EnviarCorreoEnSegundoPlano(new EnvioCorreo
             {
                 Destinatarios = new List<string> { profesional!.Email! },
                 Asunto = $"Cita anulada por el paciente — {cita.FechaHoraInicio:dd/MM/yyyy HH:mm}",

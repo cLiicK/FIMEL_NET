@@ -84,7 +84,7 @@ Algunas tablas están **excluidas de las migraciones** porque existen en la BD d
 - `RecordatorioCitaBackgroundService` — diario a las 08:00, recordatorios de citas.
 
 ### Email
-`Utileria.EnviarCorreo(EnvioCorreo correo, List<(string Path, string ContentId, string Mime)>? imagenes, string? displayName)` envía vía SMTP `mail.fimel.cl:8889`. Las plantillas HTML están en `Fimel.Site/wwwroot/mails/`. Los logos de institución se almacenan como Base64 en la columna `Instituciones.Logo`.
+`Utileria.EnviarCorreo(EnvioCorreo correo, List<(string Path, string ContentId, string Mime)>? imagenes, string? displayName)` envía vía SMTP según `SMTP_Config` (`Domain`, `Port`, `Usuario` de login si difiere del remitente `Correo`, `Contrasena`, `EnableSsl`, `TimeoutMs`); `appsettings.Secrets.json` del Site sobrescribe esos valores (p.ej. relay de Brevo). Nunca lanza excepción (registra en el log y sigue); en flujos de citas se usa `EnviarCorreoEnSegundoPlano` para no hacer esperar al request. `Logger` tampoco lanza: si `RutaLogs` no es accesible escribe en `Logs` junto a la app. Las plantillas HTML están en `Fimel.Site/wwwroot/mails/`. Los logos de institución se almacenan como Base64 en la columna `Instituciones.Logo`.
 
 ### PDF
 iText7 se usa para generar PDFs desde HTML en `Utileria`. La impresión de recetas desde el navegador usa `window.open` + `window.print()` + `window.onafterprint → window.close()` (sin servidor).

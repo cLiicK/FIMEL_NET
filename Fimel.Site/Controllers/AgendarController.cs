@@ -314,7 +314,7 @@ namespace Fimel.Site.Controllers
                 (rutaLogo, "logoImage", "image/png")
             };
 
-            new Utileria().EnviarCorreo(correo, imagenes, $"Mat. {profesional.Nombres} {profesional.ApellidoPaterno} vía FIMEL");
+            new Utileria().EnviarCorreoEnSegundoPlano(correo, imagenes, $"Mat. {profesional.Nombres} {profesional.ApellidoPaterno} vía FIMEL");
         }
 
         private void CrearOActualizarPacienteDesde(Cita cita, int idUsuario)
@@ -418,7 +418,7 @@ namespace Fimel.Site.Controllers
                 (rutaLogo, "logoImage", "image/png")
             };
 
-            new Utileria().EnviarCorreo(correo, imagenes, "Fimel");
+            new Utileria().EnviarCorreoEnSegundoPlano(correo, imagenes, "Fimel");
         }
     }
 }

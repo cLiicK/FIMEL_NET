@@ -558,7 +558,7 @@ namespace Fimel.Site.Controllers
                 };
 
                 Utileria utileria = new Utileria();
-                utileria.EnviarCorreo(correo, imagenes, $"Mat. {profesional.Nombres} {profesional.ApellidoPaterno} vía FIMEL");
+                utileria.EnviarCorreoEnSegundoPlano(correo, imagenes, $"Mat. {profesional.Nombres} {profesional.ApellidoPaterno} vía FIMEL");
             }
             catch (Exception ex)
             {
@@ -625,7 +625,7 @@ namespace Fimel.Site.Controllers
                 (rutaLogo, "logoImage", "image/png")
             };
 
-            new Utileria().EnviarCorreo(correo, imagenes, "Fimel");
+            new Utileria().EnviarCorreoEnSegundoPlano(correo, imagenes, "Fimel");
         }
 
         private string GenerarContenidoCorreoConfirmacion(Cita cita, Usuarios profesional)

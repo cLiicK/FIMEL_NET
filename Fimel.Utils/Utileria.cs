@@ -120,6 +120,45 @@ namespace Fimel.Utils
             catch (FormatException) { Logger.Log($"Reply-To inválido, se omite: {responderA}"); }
         }
 
+        /// <summary>
+        /// Cliente SMTP según SMTP_Config. El remitente (From) es siempre SMTP_Config:Correo, pero el login puede ser
+        /// otro (SMTP_Config:Usuario), como en relays tipo Brevo (usuario xxx@smtp-brevo.com + SMTP key).
+        ///   Domain     servidor SMTP (p.ej. smtp-relay.brevo.com)
+        ///   Port       puerto (587 en Brevo)
+        ///   Usuario    login SMTP; si va vacío se usa Correo
+        ///   Contrasena contraseña / SMTP key (solo en appsettings.Secrets.json)
+        ///   EnableSsl  true para STARTTLS (Brevo 587); por defecto false
+        ///   TimeoutMs  tope por envío; por defecto 20000. Evita que un servidor colgado deje esperando al request.
+        /// </summary>
+        private static SmtpClient CrearClienteSmtp()
+        {
+            string usuario = config["SMTP_Config:Usuario"];
+            if (string.IsNullOrWhiteSpace(usuario)) usuario = config["SMTP_Config:Correo"];
+
+            return new SmtpClient(config["SMTP_Config:Domain"], Convert.ToInt32(config["SMTP_Config:Port"]))
+            {
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                UseDefaultCredentials = false,
+                Credentials = new System.Net.NetworkCredential(usuario, config["SMTP_Config:Contrasena"]),
+                EnableSsl = bool.TryParse(config["SMTP_Config:EnableSsl"], out bool ssl) && ssl,
+                Timeout = int.TryParse(config["SMTP_Config:TimeoutMs"], out int timeout) && timeout > 0 ? timeout : 20000
+            };
+        }
+
+        /// <summary>
+        /// Envía el correo en segundo plano: el request (guardar/modificar/anular una cita, etc.) responde de inmediato
+        /// y no depende de que el servidor SMTP conteste. Los errores quedan en el log.
+        /// </summary>
+        public void EnviarCorreoEnSegundoPlano(EnvioCorreo correo, List<(string Path, string ContentId, string Mime)> inlineImages, string remitente,
+            List<(byte[] Bytes, string FileName, string Mime)>? adjuntos = null)
+        {
+            Task.Run(() =>
+            {
+                try { EnviarCorreo(correo, inlineImages, remitente, adjuntos); }
+                catch (Exception ex) { Logger.Log($"Error al EnviarCorreo (segundo plano): {ex}"); }
+            });
+        }
+
         public void EnviarCorreo(EnvioCorreo correo)
         {
             try
@@ -128,17 +167,7 @@ namespace Fimel.Utils
                 string CCBitacora = string.Empty;
                 string CCOBitacora = string.Empty;
 
-                using var smtpClient = new SmtpClient(
-                    config["SMTP_Config:Domain"],
-                    Convert.ToInt32(config["SMTP_Config:Port"])
-                );
-
-                smtpClient.Credentials = new System.Net.NetworkCredential(
-                    config["SMTP_Config:Correo"],
-                    config["SMTP_Config:Contrasena"]
-                );
-                smtpClient.DeliveryMethod = SmtpDeliveryMethod.Network;
-                smtpClient.EnableSsl = false; // cámbialo a true si corresponde
+                using var smtpClient = CrearClienteSmtp();
 
                 using var mail = new MailMessage
                 {
@@ -210,17 +239,7 @@ namespace Fimel.Utils
         {
             try
             {
-                using var smtpClient = new SmtpClient(
-                    config["SMTP_Config:Domain"],
-                    Convert.ToInt32(config["SMTP_Config:Port"])
-                );
-
-                smtpClient.Credentials = new System.Net.NetworkCredential(
-                    config["SMTP_Config:Correo"],
-                    config["SMTP_Config:Contrasena"]
-                );
-                smtpClient.DeliveryMethod = SmtpDeliveryMethod.Network;
-                smtpClient.EnableSsl = false;
+                using var smtpClient = CrearClienteSmtp();
 
                 // El nombre visible es siempre el genérico de la casilla ("FIMEL (No responder)"): antes se
                 // mostraba el del profesional/institución y los pacientes creían que le escribían a él.
