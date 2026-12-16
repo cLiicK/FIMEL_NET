@@ -54,6 +54,9 @@
 															@if (Model.Configuracion.DuracionBloqueHorario.ToString() == "00:15:00")
 															{<option value="00:15:00" selected="selected">15 minutos</option>}
 															else{<option value="00:15:00" >15 minutos</option>}
+															@if (Model.Configuracion.DuracionBloqueHorario.ToString() == "00:20:00")
+															{<option value="00:20:00" selected="selected">20 minutos</option>}
+															else{<option value="00:20:00" >20 minutos</option>}
 															@if (Model.Configuracion.DuracionBloqueHorario.ToString() == "00:30:00")
 															{<option value="00:30:00" selected="selected">30 minutos</option>}
 															else{<option value="00:30:00" >30 minutos</option>}
@@ -67,6 +70,7 @@
 														else
 														{
 															<option value="00:15:00">15 Minutos</option>
+															<option value="00:20:00">20 Minutos</option>
 															<option value="00:30:00">30 Minutos</option>
 															<option value="00:45:00">45 Minutos</option>
 															<option value="01:00:00">1 Hora</option>
