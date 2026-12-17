@@ -582,6 +582,13 @@ namespace Fimel.Models.Migrations
                     b.Property<string>("NombreArchivo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RutaArchivo")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<long?>("TamanoBytes")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.ToTable("ExamenesPaciente", (string)null);

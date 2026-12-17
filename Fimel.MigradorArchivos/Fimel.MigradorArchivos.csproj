@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Fimel.Models\Fimel.Models.csproj" />
+    <ProjectReference Include="..\Fimel.Utils\Fimel.Utils.csproj" />
+  </ItemGroup>
+
+</Project>

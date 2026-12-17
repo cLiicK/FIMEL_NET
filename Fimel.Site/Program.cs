@@ -34,6 +34,11 @@ builder.Services.AddControllers()
         x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     });
 
+// Archivos de pacientes (exámenes): AlmacenamientoArchivos:Proveedor = "R2" los guarda en Cloudflare R2 (bucket privado,
+// llaves en appsettings.Secrets.json); "BaseDatos" (por defecto) los sigue guardando en Base64 en la BD.
+builder.Services.AddSingleton<Fimel.Utils.Almacenamiento.IAlmacenamientoArchivos>(_ =>
+    Fimel.Utils.Almacenamiento.AlmacenamientoArchivos.Crear(builder.Configuration));
+
 builder.Services.AddHostedService<CumpleanosBackgroundService>();
 builder.Services.AddHostedService<ProximoControlBackgroundService>();
 builder.Services.AddHostedService<RecordatorioBackgroundService>();

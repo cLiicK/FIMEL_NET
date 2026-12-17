@@ -3,6 +3,7 @@ using Fimel.Models.Integraciones;
 using Fimel.Models.Params;
 using Fimel.Site.ViewModels;
 using Fimel.Utils;
+using Fimel.Utils.Almacenamiento;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using static Fimel.Models.Enums;
@@ -12,10 +13,24 @@ namespace Fimel.Site.Controllers
     public class PacientesController : Controller
     {
         private readonly APIClient APIBase;
-        public PacientesController(IConfiguration config) => APIBase = new APIClient(config["API_URL"]);
+        private readonly IAlmacenamientoArchivos almacenamiento;
+
+        public PacientesController(IConfiguration config, IAlmacenamientoArchivos almacenamiento)
+        {
+            APIBase = new APIClient(config["API_URL"]);
+            this.almacenamiento = almacenamiento;
+        }
 
         /// <summary>Id del usuario en sesión: la API lo usa para acotar las búsquedas de pacientes a su institución.</summary>
         private int? IdUsuarioSesion() => new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"))?.Id;
+
+        /// <summary>True si hay sesión y el paciente pertenece a la institución del usuario conectado.</summary>
+        private bool PuedeVerPaciente(int idPaciente)
+        {
+            int? idUsuario = IdUsuarioSesion();
+            if (idUsuario == null) return false;
+            return APIBase.Get<Pacientes>($"Pacientes/{idPaciente}?usuarioId={idUsuario}") != null;
+        }
 
 
         public ActionResult FichaPaciente()
@@ -285,6 +300,9 @@ namespace Fimel.Site.Controllers
         {
             try
             {
+                if (!PuedeVerPaciente(idPaciente))
+                    return Json(new { success = false, data = new List<object>() });
+
                 var examenes = APIBase.Get<List<ExamenPaciente>>($"ExamenesPaciente/{idPaciente}");
                 return Json(new { success = true, data = examenes ?? new List<ExamenPaciente>() });
             }
@@ -296,10 +314,14 @@ namespace Fimel.Site.Controllers
         }
 
         [HttpPost]
-        public ActionResult GuardarExamen(int idPaciente, string descripcion, string fecha, IFormFile? archivo)
+        public async Task<ActionResult> GuardarExamen(int idPaciente, string descripcion, string fecha, IFormFile? archivo)
         {
+            string? claveSubida = null;
             try
             {
+                if (!PuedeVerPaciente(idPaciente))
+                    return Json(new { success = false, message = "No tiene acceso a este paciente." });
+
                 var examen = new ExamenPaciente
                 {
                     IdPaciente = idPaciente,
@@ -317,27 +339,57 @@ namespace Fimel.Site.Controllers
                     if (comprimido.Comprimido)
                         Logger.Log($"GuardarExamen: '{archivo.FileName}' comprimido de {archivo.Length / 1024} KB a {comprimido.Contenido.Length / 1024} KB.");
 
-                    examen.ContenidoArchivo = Convert.ToBase64String(comprimido.Contenido);
                     examen.NombreArchivo = comprimido.NombreArchivo;
                     examen.MimeType = comprimido.MimeType;
+                    examen.TamanoBytes = comprimido.Contenido.Length;
+
+                    if (almacenamiento.Disponible)
+                    {
+                        // R2: la BD guarda solo la clave; el archivo nunca pasa por la API.
+                        claveSubida = AlmacenamientoArchivos.ClaveExamen(idPaciente, comprimido.NombreArchivo);
+                        await almacenamiento.SubirAsync(claveSubida, comprimido.Contenido, comprimido.MimeType);
+                        examen.RutaArchivo = claveSubida;
+                    }
+                    else
+                    {
+                        examen.ContenidoArchivo = Convert.ToBase64String(comprimido.Contenido);
+                    }
                 }
 
-                APIBase.Post<ExamenPaciente>("ExamenesPaciente", examen);
+                if (APIBase.Post<ExamenPaciente>("ExamenesPaciente", examen) == null)
+                    throw new Exception("La API no guardó el examen.");
+
                 return Json(new { success = true, message = "Examen guardado correctamente." });
             }
             catch (Exception ex)
             {
                 Logger.Log($"Error GuardarExamen: {ex}");
+                // Si el archivo alcanzó a subir pero el registro no se guardó, no se deja huérfano en el bucket.
+                if (claveSubida != null)
+                {
+                    try { await almacenamiento.EliminarAsync(claveSubida); }
+                    catch (Exception exDel) { Logger.Log($"GuardarExamen: no se pudo eliminar '{claveSubida}' tras el error: {exDel.Message}"); }
+                }
                 return Json(new { success = false, message = "Error al guardar el examen." });
             }
         }
 
         [HttpPost]
-        public ActionResult EliminarExamen(int id)
+        public async Task<ActionResult> EliminarExamen(int id)
         {
             try
             {
+                ExamenPaciente examen = APIBase.Get<ExamenPaciente>($"ExamenesPaciente/GetById/{id}");
+                if (examen == null || !PuedeVerPaciente(examen.IdPaciente))
+                    return Json(new { success = false });
+
                 APIBase.Delete<bool>($"ExamenesPaciente/{id}");
+
+                if (!string.IsNullOrEmpty(examen.RutaArchivo) && almacenamiento.Disponible)
+                {
+                    try { await almacenamiento.EliminarAsync(examen.RutaArchivo); }
+                    catch (Exception exDel) { Logger.Log($"EliminarExamen: registro {id} eliminado, pero no el archivo '{examen.RutaArchivo}': {exDel.Message}"); }
+                }
                 return Json(new { success = true });
             }
             catch (Exception ex)
@@ -347,17 +399,38 @@ namespace Fimel.Site.Controllers
             }
         }
 
+        /// <summary>
+        /// Valida que el usuario en sesión pueda ver al paciente y entrega el archivo: si está en R2 redirige a una
+        /// URL firmada de pocos minutos (el bucket es privado); si sigue en la BD (Base64) lo devuelve directo.
+        /// </summary>
         [HttpGet]
         public ActionResult DescargarExamen(int id)
         {
             try
             {
                 ExamenPaciente examen = APIBase.Get<ExamenPaciente>($"ExamenesPaciente/GetById/{id}");
-                if (examen == null || string.IsNullOrEmpty(examen.ContenidoArchivo))
+                if (examen == null || !PuedeVerPaciente(examen.IdPaciente))
+                    return NotFound();
+
+                string nombre = examen.NombreArchivo ?? "archivo";
+                string mime = examen.MimeType ?? "application/octet-stream";
+
+                if (!string.IsNullOrEmpty(examen.RutaArchivo))
+                {
+                    if (!almacenamiento.Disponible)
+                    {
+                        Logger.Log($"DescargarExamen: el examen {id} está en R2 ('{examen.RutaArchivo}') pero AlmacenamientoArchivos no está configurado.");
+                        return NotFound();
+                    }
+                    Response.Headers.CacheControl = "no-store";
+                    return Redirect(almacenamiento.UrlFirmada(examen.RutaArchivo, nombre, mime, descargar: true));
+                }
+
+                if (string.IsNullOrEmpty(examen.ContenidoArchivo))
                     return NotFound();
 
                 byte[] bytes = Convert.FromBase64String(examen.ContenidoArchivo);
-                return File(bytes, examen.MimeType ?? "application/octet-stream", examen.NombreArchivo ?? "archivo");
+                return File(bytes, mime, nombre);
             }
             catch (Exception ex)
             {
