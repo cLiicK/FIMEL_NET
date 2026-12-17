@@ -21,6 +21,9 @@ namespace Fimel.Site.Controllers
             APIBase = new APIClient(config["API_URL"]);
         }
 
+        /// <summary>Id del usuario en sesión: la API lo usa para acotar las búsquedas de pacientes a su institución.</summary>
+        private int? IdUsuarioSesion() => new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"))?.Id;
+
 
         [HttpGet]
         public ActionResult GetTiposConsulta()
@@ -78,9 +81,9 @@ namespace Fimel.Site.Controllers
             {
                 Pacientes paciente = null;
                 if (query.Rut.HasValue && query.Rut > 0)
-                    { paciente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{query.Rut}"); }
+                    { paciente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{query.Rut}?usuarioId={IdUsuarioSesion()}"); }
                 if (!string.IsNullOrEmpty(query.NumDoc))
-                    { paciente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{query.NumDoc}"); }
+                    { paciente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{query.NumDoc}?usuarioId={IdUsuarioSesion()}"); }
 
                 List<Consultas> historial = APIBase.Get<List<Consultas>>($"Consultas/GetByIdPaciente/{paciente.Id}").OrderByDescending(t => t.FechaConsulta).ToList();
 
@@ -152,9 +155,9 @@ namespace Fimel.Site.Controllers
                 Consultas nuevaConsulta = Newtonsoft.Json.JsonConvert.DeserializeObject<Consultas>(datosConsulta);
                 Pacientes paciente = null;
                 if (rutPaciente != 0)
-                    paciente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rutPaciente}");
+                    paciente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rutPaciente}?usuarioId={IdUsuarioSesion()}");
                 else
-                    paciente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{numDocumento}");
+                    paciente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{numDocumento}?usuarioId={IdUsuarioSesion()}");
 
                 nuevaConsulta.Id_Paciente = paciente.Id;
                 nuevaConsulta.UsuarioCreacion = usuarioConectado.Id;
@@ -178,7 +181,7 @@ namespace Fimel.Site.Controllers
         {
             try
             {
-                Pacientes pacienteConsultado = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rutPaciente}");
+                Pacientes pacienteConsultado = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rutPaciente}?usuarioId={IdUsuarioSesion()}");
                 //List<Consultas> consultasAnteriores = APIBase.Get<List<Consultas>>($"Consultas/GetByIdPaciente/{pacienteConsultado.Id}").OrderByDescending(t => t.FechaConsulta).ToList();
                 List<Consultas> consultasAnteriores = APIBase.Get<List<Consultas>>($"Consultas/GetByIdPaciente/{pacienteConsultado.Id}")
                                                                                                 .OrderByDescending(t => t.FechaConsulta ?? t.FechaCreacion).ToList();
@@ -196,7 +199,7 @@ namespace Fimel.Site.Controllers
         {
             try
             {
-                Pacientes pacienteConsultado = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{rutPaciente}");
+                Pacientes pacienteConsultado = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{rutPaciente}?usuarioId={IdUsuarioSesion()}");
                 List<Consultas> consultasAnteriores = APIBase.Get<List<Consultas>>($"Consultas/GetByIdPaciente/{pacienteConsultado.Id}")
                                                                   .OrderByDescending(t => t.FechaConsulta ?? t.FechaCreacion).ToList();
                 

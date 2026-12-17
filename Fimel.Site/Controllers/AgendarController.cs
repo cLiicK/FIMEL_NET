@@ -134,9 +134,9 @@ namespace Fimel.Site.Controllers
                 Pacientes? paciente = null;
 
                 if (rut.HasValue)
-                    paciente = _api.Get<Pacientes>($"Pacientes/GetByRut/{rut.Value}");
+                    paciente = _api.Get<Pacientes>($"Pacientes/GetByRut/{rut.Value}?usuarioId={cfg.Usuario.Id}");
                 else if (!string.IsNullOrWhiteSpace(numDoc))
-                    paciente = _api.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{Uri.EscapeDataString(numDoc)}");
+                    paciente = _api.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{Uri.EscapeDataString(numDoc)}?usuarioId={cfg.Usuario.Id}");
 
                 if (paciente == null || paciente.Id == 0)
                     return Json(new { ok = false });
@@ -326,11 +326,11 @@ namespace Fimel.Site.Controllers
 
             if (cita.TipoDocumento == "RUT" && int.TryParse(cita.NumeroDocumento, out int rut))
             {
-                try { pacienteExistente = _api.Get<Pacientes>($"Pacientes/GetByRut/{rut}"); } catch { }
+                try { pacienteExistente = _api.Get<Pacientes>($"Pacientes/GetByRut/{rut}?usuarioId={idUsuario}"); } catch { }
             }
             else
             {
-                try { pacienteExistente = _api.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{Uri.EscapeDataString(cita.NumeroDocumento)}"); } catch { }
+                try { pacienteExistente = _api.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{Uri.EscapeDataString(cita.NumeroDocumento)}?usuarioId={idUsuario}"); } catch { }
             }
 
             if (pacienteExistente != null && pacienteExistente.Id > 0)

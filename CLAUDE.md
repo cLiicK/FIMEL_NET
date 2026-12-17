@@ -76,6 +76,9 @@ APIBase.Delete<bool>($"Pacientes/{id}");
 
 Algunas tablas están **excluidas de las migraciones** porque existen en la BD desde antes del ORM: `Usuarios`, `Reservas`, `Perfiles`, `parExamenes`, `parEspecialidades`, `parTiposConsultas`, `Bitacoras`, `Documentos`, `BitacoraMensajerias`, `Config`, `HorariosAtencion`. Sus entidades existen en el modelo pero tienen `ExcludeFromMigrations()` en `FimelDbContext.OnModelCreating`.
 
+### Pacientes por institución
+Cada institución tiene su propia ficha del paciente (`Pacientes.IdInstitucion`, rellenada al crear desde el usuario creador). El mismo RUT puede existir una vez por institución. Las búsquedas de la API (`Pacientes/{id}`, `GetByRut`, `GetByNumeroDocumento`, `GetByCriteria`) reciben `usuarioId` y se acotan a la institución de ese usuario; desde el Site siempre se pasa el usuario en sesión (o el profesional de la cita). Consultas, exámenes, documentos, etc. cuelgan del Id del paciente, así que quedan aislados con la ficha.
+
 ### Servicios en segundo plano
 `Fimel.Site/Program.cs` registra cuatro `IHostedService` (todos corren dentro del proceso del Site, no del Api, y calculan su propia demora hasta la próxima hora de ejecución con `Task.Delay`):
 - `CumpleanosBackgroundService` — diario a las 08:00, envía correos de cumpleaños.

@@ -23,7 +23,7 @@ namespace Fimel.Site.Controllers
             string? fechaConsulta, string? dispositivo, string? observaciones, out string? logoInstitucion)
         {
             logoInstitucion = null;
-            Pacientes? paciente = APIBase.Get<Pacientes>($"Pacientes/{idPaciente}");
+            Pacientes? paciente = APIBase.Get<Pacientes>($"Pacientes/{idPaciente}?usuarioId={usuario.Id}");
             if (paciente == null) return null;
 
             var utileria = new Utileria();
