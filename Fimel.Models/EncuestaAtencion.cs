@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Fimel.Models
 {
     /// <summary>
-    /// Encuesta de opinión del paciente sobre una atención. Se crea al enviar el link (correo automático o link
+    /// Encuesta de opinión del paciente (estrellas 1-5 + comentario) sobre una atención. Se crea al enviar el link (correo automático o link
     /// que comparte el profesional) y se completa cuando el paciente responde en /Opinion/{Token}.
     /// Si el paciente marca "anónimo" se borran los datos que lo identifican (paciente, consulta, nombre y correo).
     /// </summary>
@@ -34,13 +34,6 @@ namespace Fimel.Models
 
         /// <summary>Calificación general, 1 a 5 estrellas.</summary>
         public int? Calificacion { get; set; }
-        /// <summary>¿Explicó claramente diagnóstico e indicaciones? "Si", "EnParte" o "No".</summary>
-        [MaxLength(10)]
-        public string? ExplicacionClara { get; set; }
-        /// <summary>¿Lo atendieron a la hora?</summary>
-        public bool? Puntualidad { get; set; }
-        /// <summary>¿Recomendaría al profesional? 0 a 10.</summary>
-        public int? Recomendacion { get; set; }
         [MaxLength(2000)]
         public string? Comentario { get; set; }
         public bool Anonimo { get; set; }
@@ -59,9 +52,6 @@ namespace Fimel.Models
     public class RespuestaEncuesta
     {
         public int Calificacion { get; set; }
-        public string? ExplicacionClara { get; set; }
-        public bool? Puntualidad { get; set; }
-        public int? Recomendacion { get; set; }
         public string? Comentario { get; set; }
         public bool Anonimo { get; set; }
         public string? Nombre { get; set; }
@@ -72,10 +62,6 @@ namespace Fimel.Models
     {
         public int Total { get; set; }
         public double? Promedio { get; set; }
-        /// <summary>Net Promoter Score: % que recomienda (9-10) menos % que no (0-6).</summary>
-        public int? Nps { get; set; }
-        public int? PorcentajeExplicacionClara { get; set; }
-        public int? PorcentajePuntualidad { get; set; }
         public int EnviadasSinResponder { get; set; }
         public bool EncuestaAutomatica { get; set; }
         public List<OpinionItem> Opiniones { get; set; } = new();
@@ -90,9 +76,6 @@ namespace Fimel.Models
         public bool Anonimo { get; set; }
         public string Origen { get; set; } = string.Empty;
         public int Calificacion { get; set; }
-        public string? ExplicacionClara { get; set; }
-        public bool? Puntualidad { get; set; }
-        public int? Recomendacion { get; set; }
         public string? Comentario { get; set; }
     }
 }

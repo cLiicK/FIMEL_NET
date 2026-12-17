@@ -1,6 +1,4 @@
 var ModuloOpiniones = (function () {
-
-    const textoExplicacion = { Si: 'Explicó claramente: sí', EnParte: 'Explicó claramente: en parte', No: 'Explicó claramente: no' };
     let profesionalesCargados = false;
 
     function escapar(texto) {
@@ -22,8 +20,6 @@ var ModuloOpiniones = (function () {
         $('#kpiPromedio').html(data.Promedio != null ? data.Promedio.toFixed(1) + ' <small class="op-estrellas">&#9733;</small>' : '–');
         $('#kpiTotal').text(data.Total);
         $('#kpiPendientes').text(data.EnviadasSinResponder > 0 ? data.EnviadasSinResponder + ' enviadas sin responder' : '');
-        $('#kpiExplicacion').text(data.PorcentajeExplicacionClara != null ? data.PorcentajeExplicacionClara + '%' : '–');
-        $('#kpiNps').text(data.Nps != null ? data.Nps : '–');
         $('#chkEncuestaAutomatica').prop('checked', !!data.EncuestaAutomatica);
 
         if (!profesionalesCargados && data.Profesionales && data.Profesionales.length && $('#selProfesional').length) {
@@ -44,9 +40,6 @@ var ModuloOpiniones = (function () {
         data.Opiniones.forEach(function (o) {
             const quien = o.Anonimo ? '<em>Anónimo</em>' : escapar(o.Paciente || 'Sin nombre');
             let chips = '';
-            if (o.ExplicacionClara) chips += '<span class="op-chip">' + textoExplicacion[o.ExplicacionClara] + '</span>';
-            if (o.Puntualidad != null) chips += '<span class="op-chip">Atendido a la hora: ' + (o.Puntualidad ? 'sí' : 'no') + '</span>';
-            if (o.Recomendacion != null) chips += '<span class="op-chip">Recomendaría: ' + o.Recomendacion + '/10</span>';
             chips += '<span class="op-chip">Vía ' + (o.Origen === 'Correo' ? 'correo' : 'link') + '</span>';
 
             $lista.append(

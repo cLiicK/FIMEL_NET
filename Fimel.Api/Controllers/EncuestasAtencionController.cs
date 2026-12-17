@@ -107,13 +107,8 @@ namespace Fimel.Api.Controllers
                 if (encuesta.FechaRespuesta != null) return BadRequest("Esta encuesta ya fue respondida. ¡Gracias!");
                 if (encuesta.FechaVencimiento < DateTime.Now) return BadRequest("El plazo para responder esta encuesta ya venció.");
                 if (respuesta.Calificacion < 1 || respuesta.Calificacion > 5) return BadRequest("Selecciona una calificación de 1 a 5 estrellas.");
-                if (respuesta.Recomendacion.HasValue && (respuesta.Recomendacion < 0 || respuesta.Recomendacion > 10)) return BadRequest("La recomendación debe ser de 0 a 10.");
-                if (respuesta.ExplicacionClara != null && respuesta.ExplicacionClara is not ("Si" or "EnParte" or "No")) return BadRequest("Respuesta no válida.");
 
                 encuesta.Calificacion = respuesta.Calificacion;
-                encuesta.ExplicacionClara = respuesta.ExplicacionClara;
-                encuesta.Puntualidad = respuesta.Puntualidad;
-                encuesta.Recomendacion = respuesta.Recomendacion;
                 encuesta.Comentario = Recortar(respuesta.Comentario, 2000);
                 encuesta.FechaRespuesta = DateTime.Now;
                 encuesta.Anonimo = respuesta.Anonimo;
@@ -187,22 +182,6 @@ namespace Fimel.Api.Controllers
                 if (respondidas.Any())
                 {
                     resumen.Promedio = Math.Round(respondidas.Average(e => e.Calificacion ?? 0), 1);
-
-                    var conRecomendacion = respondidas.Where(e => e.Recomendacion.HasValue).ToList();
-                    if (conRecomendacion.Any())
-                    {
-                        double promotores = conRecomendacion.Count(e => e.Recomendacion >= 9);
-                        double detractores = conRecomendacion.Count(e => e.Recomendacion <= 6);
-                        resumen.Nps = (int)Math.Round((promotores - detractores) * 100 / conRecomendacion.Count);
-                    }
-
-                    var conExplicacion = respondidas.Where(e => e.ExplicacionClara != null).ToList();
-                    if (conExplicacion.Any())
-                        resumen.PorcentajeExplicacionClara = (int)Math.Round(conExplicacion.Count(e => e.ExplicacionClara == "Si") * 100.0 / conExplicacion.Count);
-
-                    var conPuntualidad = respondidas.Where(e => e.Puntualidad.HasValue).ToList();
-                    if (conPuntualidad.Any())
-                        resumen.PorcentajePuntualidad = (int)Math.Round(conPuntualidad.Count(e => e.Puntualidad == true) * 100.0 / conPuntualidad.Count);
                 }
 
                 var nombres = profesionales.ToDictionary(p => p.Id, NombreProfesional);
@@ -214,9 +193,6 @@ namespace Fimel.Api.Controllers
                     Anonimo = e.Anonimo,
                     Origen = e.Origen,
                     Calificacion = e.Calificacion ?? 0,
-                    ExplicacionClara = e.ExplicacionClara,
-                    Puntualidad = e.Puntualidad,
-                    Recomendacion = e.Recomendacion,
                     Comentario = e.Comentario
                 }).ToList();
 
