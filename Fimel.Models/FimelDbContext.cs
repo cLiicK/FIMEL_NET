@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Fimel.Models
 {
-    public class FimelDbContext : DbContext
+    public class FimelDbContext : DbContext, IDataProtectionKeyContext
     {
         public FimelDbContext(DbContextOptions<FimelDbContext> options) : base(options) { }
 
@@ -29,6 +30,8 @@ namespace Fimel.Models
         public DbSet<HorarioBloqueado> HorariosBloqueados { get; set; }
         public DbSet<Cita> Citas { get; set; }
         public DbSet<ConfiguracionUsuario> ConfiguracionesUsuario { get; set; }
+        // Claves de Data Protection del Site (cifran la cookie de sesión); persistidas para sobrevivir reciclajes del app pool
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
         public DbSet<PlantillaConsulta> PlantillasConsulta { get; set; }
         public DbSet<ExamenPaciente> ExamenesPaciente { get; set; }
         public DbSet<PlantillaInforme> PlantillasInforme { get; set; }

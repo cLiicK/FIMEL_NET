@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using System.Globalization;
 using Fimel.Site.Services;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,9 +54,17 @@ builder.Services.AddDistributedSqlServerCache(options =>
     options.TableName = "SessionCache";
 });
 
+// Claves de Data Protection (cifran la cookie de sesión) en la tabla DataProtectionKeys de la BD Fimel.
+// Sin esto IIS en el hosting compartido las deja en memoria y cada reciclaje del app pool invalida todas las sesiones.
+builder.Services.AddDbContext<Fimel.Models.FimelDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Fimel")));
+builder.Services.AddDataProtection()
+    .SetApplicationName("Fimel.Site")
+    .PersistKeysToDbContext<Fimel.Models.FimelDbContext>();
+
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromHours(4);
+    options.IdleTimeout = TimeSpan.FromHours(8);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
