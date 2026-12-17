@@ -37,6 +37,13 @@ namespace Fimel.Models.Migrations
                     ORDER BY COUNT(*) DESC, MAX(c.Id) DESC) x
                 WHERE p.IdInstitucion IS NULL;");
 
+            // El resto son fichas antiguas (usuarios 2 y 3, inactivos y sin institución, o sin creador):
+            // son de la consulta de Leslie Neira, institución 1 en producción
+            migrationBuilder.Sql(@"
+                UPDATE Pacientes SET IdInstitucion = 1
+                WHERE IdInstitucion IS NULL
+                  AND EXISTS (SELECT 1 FROM Instituciones WHERE Id = 1);");
+
             migrationBuilder.CreateIndex(
                 name: "IX_Pacientes_IdInstitucion_Rut",
                 table: "Pacientes",
