@@ -116,7 +116,15 @@ namespace Fimel.Site.Controllers
                 Consultas consulta = APIBase.Get<Consultas>($"Consultas/{Convert.ToInt32(idConsulta)}");
                 Pacientes paciente = APIBase.Get<Pacientes>($"Pacientes/{consulta.Id_Paciente}");
 
-                Usuarios usuario = new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
+                // Receta y orden de exámenes van a nombre del profesional que hizo la consulta;
+                // si la consulta no lo tiene registrado (consultas antiguas), se usa el usuario conectado.
+                Usuarios usuario = null;
+                if (consulta.UsuarioCreacion.HasValue)
+                {
+                    try { usuario = APIBase.Get<Usuarios>($"Usuarios/{consulta.UsuarioCreacion.Value}"); }
+                    catch (Exception exUsuario) { Logger.Log($"DetalleConsulta: no se pudo obtener el profesional {consulta.UsuarioCreacion}: {exUsuario.Message}"); }
+                }
+                usuario ??= new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
                 if (usuario != null)
                 {
                     // Mismos datos que Nueva Consulta, para que receta y orden de exámenes usen la misma plantilla
