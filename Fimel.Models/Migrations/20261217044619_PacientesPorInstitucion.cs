@@ -23,6 +23,20 @@ namespace Fimel.Models.Migrations
                 INNER JOIN Usuarios u ON u.Id = p.UsuarioCreacion
                 WHERE p.IdInstitucion IS NULL;");
 
+            // Fichas sin institución por el creador (usuarios antiguos sin institución o sin creador):
+            // quedan en la institución de quien más consultas le hizo, si la hay
+            migrationBuilder.Sql(@"
+                UPDATE p SET p.IdInstitucion = x.IdInstitucion
+                FROM Pacientes p
+                CROSS APPLY (
+                    SELECT TOP 1 uc.IdInstitucion
+                    FROM Consultas c
+                    INNER JOIN Usuarios uc ON uc.Id = c.UsuarioCreacion
+                    WHERE c.Id_Paciente = p.Id AND uc.IdInstitucion IS NOT NULL
+                    GROUP BY uc.IdInstitucion
+                    ORDER BY COUNT(*) DESC, MAX(c.Id) DESC) x
+                WHERE p.IdInstitucion IS NULL;");
+
             migrationBuilder.CreateIndex(
                 name: "IX_Pacientes_IdInstitucion_Rut",
                 table: "Pacientes",
