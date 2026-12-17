@@ -37,32 +37,41 @@ namespace Fimel.Site.Controllers
             }
         }
 
+        /// <summary>
+        /// Datos del profesional e institución que usan las plantillas de receta y orden de exámenes
+        /// (wwwroot/mails/receta-medica.html y orden-examenes.html).
+        /// </summary>
+        private void CargarDatosProfesional(Usuarios usuario)
+        {
+            ViewBag.NombreDoctor = $"{usuario.Nombres} {usuario.ApellidoPaterno}".Trim();
+
+            ConfiguracionUsuario configUsuario = APIBase.Get<ConfiguracionUsuario>($"ConfiguracionesUsuario/GetByUser/{usuario.Id}");
+            ViewBag.TituloProfesional = configUsuario?.TituloProfesional ?? "Matrón/a";
+            ViewBag.FirmaProfesional = configUsuario?.Firma ?? "";
+            ViewBag.RutProfesional = usuario.Rut.HasValue
+                ? new Utileria().FormatearRut(usuario.Rut.Value, usuario.Dv ?? "")
+                : "";
+
+            if (usuario.IdInstitucion.HasValue)
+            {
+                Instituciones inst = APIBase.Get<Instituciones>($"Instituciones/{usuario.IdInstitucion}");
+                ViewBag.NombreInstitucion = inst?.RazonSocial ?? "FIMEL";
+                ViewBag.LogoInstitucion = inst?.Logo ?? "";
+            }
+            else
+            {
+                ViewBag.NombreInstitucion = "FIMEL";
+                ViewBag.LogoInstitucion = "";
+            }
+        }
+
         public ActionResult NuevaConsulta()
         {
             Usuarios usuario = new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
             if (usuario != null)
             {
-                ViewBag.NombreDoctor = $"{usuario.Nombres} {usuario.ApellidoPaterno}".Trim();
                 ViewBag.IdInstitucion = usuario.IdInstitucion;
-
-                ConfiguracionUsuario configUsuario = APIBase.Get<ConfiguracionUsuario>($"ConfiguracionesUsuario/GetByUser/{usuario.Id}");
-                ViewBag.TituloProfesional = configUsuario?.TituloProfesional ?? "Matrón/a";
-                ViewBag.FirmaProfesional = configUsuario?.Firma ?? "";
-                ViewBag.RutProfesional = usuario.Rut.HasValue
-                    ? new Utileria().FormatearRut(usuario.Rut.Value, usuario.Dv ?? "")
-                    : "";
-
-                if (usuario.IdInstitucion.HasValue)
-                {
-                    Instituciones inst = APIBase.Get<Instituciones>($"Instituciones/{usuario.IdInstitucion}");
-                    ViewBag.NombreInstitucion = inst?.RazonSocial ?? "FIMEL";
-                    ViewBag.LogoInstitucion = inst?.Logo ?? "";
-                }
-                else
-                {
-                    ViewBag.NombreInstitucion = "FIMEL";
-                    ViewBag.LogoInstitucion = "";
-                }
+                CargarDatosProfesional(usuario);
             }
             return View();
         }
@@ -110,13 +119,8 @@ namespace Fimel.Site.Controllers
                 Usuarios usuario = new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
                 if (usuario != null)
                 {
-                    ViewBag.NombreDoctor = $"{usuario.Nombres} {usuario.ApellidoPaterno}".Trim();
-                    if (usuario.IdInstitucion.HasValue)
-                    {
-                        Instituciones inst = APIBase.Get<Instituciones>($"Instituciones/{usuario.IdInstitucion}");
-                        ViewBag.NombreInstitucion = inst?.RazonSocial ?? "FIMEL";
-                    }
-                    else ViewBag.NombreInstitucion = "FIMEL";
+                    // Mismos datos que Nueva Consulta, para que receta y orden de exámenes usen la misma plantilla
+                    CargarDatosProfesional(usuario);
                 }
 
                 DetalleConsultaVM vm = new DetalleConsultaVM()
