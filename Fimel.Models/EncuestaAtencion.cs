@@ -37,6 +37,8 @@ namespace Fimel.Models
         [MaxLength(2000)]
         public string? Comentario { get; set; }
         public bool Anonimo { get; set; }
+        /// <summary>Nace de una consulta o paciente registrado en Fimel ("Atención verificada"). Se conserva aunque sea anónima.</summary>
+        public bool Verificada { get; set; }
 
         [NotMapped]
         public Usuarios? Profesional { get; set; }
@@ -45,6 +47,8 @@ namespace Fimel.Models
 
         public const string OrigenCorreo = "Correo";
         public const string OrigenLink = "Link";
+        /// <summary>La dejó un visitante desde el perfil público ("Añadir tu opinión"), confirmando su correo.</summary>
+        public const string OrigenPublica = "Publica";
         public const int DiasVigencia = 15;
     }
 
@@ -75,6 +79,7 @@ namespace Fimel.Models
         public string? Paciente { get; set; }
         public bool Anonimo { get; set; }
         public string Origen { get; set; } = string.Empty;
+        public bool Verificada { get; set; }
         public int Calificacion { get; set; }
         public string? Comentario { get; set; }
     }

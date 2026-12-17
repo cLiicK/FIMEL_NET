@@ -1,0 +1,102 @@
+@model List<Fimel.Models.ProfesionalGratuitoItem>
+@{
+    ViewData["Title"] = "Profesionales gratuitos";
+    string urlBase = ViewBag.UrlBase;
+}
+
+<input type="hidden" id="hdnURL_Activar" value='@Url.Action("Activar", "ProfesionalesGratuitos")' />
+
+<div id="content-wrapper" class="container-9">
+    <div class="container mt-3 mb-5">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h2 class="colorfimel-blue mb-0">Profesionales gratuitos</h2>
+                <div class="text-muted small">@Model.Count registrados · @Model.Count(x => x.FechaSolicitudPlanCompleto.HasValue) pidieron la cuenta completa</div>
+            </div>
+            <a class="btn btn-fimel" href="@Url.Action("Exportar", "ProfesionalesGratuitos")"><i class="fas fa-file-excel me-1"></i> Exportar a Excel</a>
+        </div>
+
+        <div class="table-responsive bg-white rounded p-2">
+            <table class="table table-sm align-middle" id="tablaGratuitos">
+                <thead>
+                    <tr>
+                        <th>Profesional</th>
+                        <th>Contacto</th>
+                        <th>Comuna</th>
+                        <th>Registro</th>
+                        <th>Opiniones</th>
+                        <th>Cuenta completa</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@p.Nombre</strong>
+                                <div class="small text-muted">@string.Join(" · ", new[] { p.Profesion, p.Especialidad }.Where(s => !string.IsNullOrWhiteSpace(s)))</div>
+                                @if (p.Rut != null)
+                                {
+                                    <div class="small text-muted">RUT @p.Rut</div>
+                                }
+                            </td>
+                            <td class="small">
+                                <div>@p.Email</div>
+                                <div>@p.Telefono</div>
+                                @if (!p.CorreoConfirmado)
+                                {
+                                    <span class="badge bg-warning text-dark">Correo sin confirmar</span>
+                                }
+                            </td>
+                            <td class="small">@p.Comuna<div class="text-muted">@p.Region</div></td>
+                            <td class="small" data-order="@(p.FechaRegistro?.ToString("yyyyMMddHHmm"))">@p.FechaRegistro?.ToString("dd-MM-yyyy")</td>
+                            <td class="small">@(p.TotalOpiniones > 0 ? $"{p.TotalOpiniones} · ★ {p.Promedio:0.0}" : "-")</td>
+                            <td class="small">
+                                @if (p.FechaSolicitudPlanCompleto.HasValue)
+                                {
+                                    <span class="badge bg-info text-dark">Pidió el @p.FechaSolicitudPlanCompleto.Value.ToString("dd-MM-yyyy")</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (p.Slug != null && p.CorreoConfirmado)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" target="_blank" href="@urlBase@("p/" + p.Slug)" title="Ver perfil"><i class="fas fa-up-right-from-square"></i></a>
+                                }
+                                <button type="button" class="btn btn-sm btn-primary btn-activar" data-id="@p.IdUsuario" data-nombre="@p.Nombre">Activar cuenta completa</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted small mt-2">Al activar, el profesional pasa al perfil Especialista (con su propia institución, creada al registrarse) y ve todo el menú al volver a iniciar sesión. Su perfil público y sus opiniones se mantienen.</p>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(function () {
+            if ($.fn.DataTable && $('#tablaGratuitos tbody tr').length) {
+                $('#tablaGratuitos').DataTable({ order: [[3, 'desc']], pageLength: 25, language: { url: 'https://cdn.datatables.net/plug-ins/1.11.5/i18n/es-CL.json' } });
+            }
+            $('#tablaGratuitos').on('click', '.btn-activar', function () {
+                const $btn = $(this);
+                Swal.fire({
+                    title: 'Activar cuenta completa',
+                    text: '¿Activar la cuenta completa de ' + $btn.data('nombre') + '?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Activar'
+                }).then(function (res) {
+                    if (!res.isConfirmed) return;
+                    $.post($('#hdnURL_Activar').val(), { idUsuario: $btn.data('id') })
+                        .done(function (r) {
+                            Swal.fire('', r.message, r.success ? 'success' : 'warning').then(function () { if (r.success) location.reload(); });
+                        })
+                        .fail(function () { Swal.fire('Error', 'No se pudo activar la cuenta.', 'error'); });
+                });
+            });
+        });
+    </script>
+}

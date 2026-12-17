@@ -192,6 +192,7 @@ namespace Fimel.Api.Controllers
                     Paciente = e.Anonimo ? null : e.NombrePaciente,
                     Anonimo = e.Anonimo,
                     Origen = e.Origen,
+                    Verificada = e.Verificada,
                     Calificacion = e.Calificacion ?? 0,
                     Comentario = e.Comentario
                 }).ToList();
@@ -308,7 +309,7 @@ namespace Fimel.Api.Controllers
             }
         }
 
-        private static EncuestaAtencion Nueva(Usuarios profesional, Pacientes? paciente, int? idConsulta, string origen) => new()
+        internal static EncuestaAtencion Nueva(Usuarios profesional, Pacientes? paciente, int? idConsulta, string origen) => new()
         {
             Token = NuevoToken(),
             IdProfesional = profesional.Id,
@@ -319,6 +320,7 @@ namespace Fimel.Api.Controllers
                 .Where(s => !string.IsNullOrWhiteSpace(s))), 200),
             CorreoPaciente = Recortar(paciente?.Email, 200),
             Origen = origen,
+            Verificada = paciente != null,
             FechaVencimiento = DateTime.Now.AddDays(EncuestaAtencion.DiasVigencia),
             FechaCreacion = DateTime.Now,
             Vigente = "S"
@@ -341,12 +343,12 @@ namespace Fimel.Api.Controllers
                 encuesta.Institucion = db.Instituciones.Find(u.IdInstitucion.Value);
         }
 
-        private static string NuevoToken() =>
+        internal static string NuevoToken() =>
             Convert.ToBase64String(RandomNumberGenerator.GetBytes(24)).Replace('+', '-').Replace('/', '_').TrimEnd('=');
 
         private static string NombreProfesional(Usuarios u) => $"{u.Nombres} {u.ApellidoPaterno}".Trim();
 
-        private static string? Recortar(string? texto, int largo)
+        internal static string? Recortar(string? texto, int largo)
         {
             if (string.IsNullOrWhiteSpace(texto)) return null;
             texto = texto.Trim();

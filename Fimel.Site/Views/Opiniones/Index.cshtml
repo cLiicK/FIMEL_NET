@@ -1,6 +1,7 @@
 @{
     ViewData["Title"] = "Opiniones";
     bool esAdministrador = ViewBag.EsAdministrador == true;
+    bool esGratuito = ViewBag.EsGratuito == true;
 }
 
 <input type="hidden" id="hdnURL_ObtenerResumen" value='@Url.Action("ObtenerResumen", "Opiniones")' />
@@ -44,7 +45,7 @@
                     </select>
                 </div>
             }
-            <div class="col-md-7 d-flex align-items-end">
+            <div class="col-md-7 d-flex align-items-end @(esGratuito ? "d-none" : "")">
                 <div class="form-check form-switch">
                     <input class="form-check-input" type="checkbox" role="switch" id="chkEncuestaAutomatica">
                     <label class="form-check-label" for="chkEncuestaAutomatica">

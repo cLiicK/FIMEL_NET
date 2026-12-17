@@ -30,6 +30,7 @@ namespace Fimel.Site.Controllers
 
             ViewBag.EsAdministrador = usuario.TieneAlgunPerfil(EnumPerfiles.Administrador, EnumPerfiles.SuperAdmin);
             ViewBag.IdUsuario = usuario.Id;
+            ViewBag.EsGratuito = Filters.PlanGratuitoFilter.SoloPlanGratuito(usuario);
             return View();
         }
 

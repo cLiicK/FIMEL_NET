@@ -110,6 +110,9 @@ namespace Fimel.Site.Services
 
             string cuerpo = File.ReadAllText(templatePath)
                 .Replace("{{nombre_paciente}}", System.Net.WebUtility.HtmlEncode(nombrePaciente))
+                .Replace("{{texto_intro}}", encuesta.Origen == EncuestaAtencion.OrigenPublica
+                    ? $"Recibimos tu solicitud para opinar sobre <strong>{System.Net.WebUtility.HtmlEncode(nombreProfesional)}</strong>. Usa el botón para calificar la atención con estrellas y dejar un comentario. Puedes responder de forma anónima."
+                    : $"Gracias por atenderte con <strong>{System.Net.WebUtility.HtmlEncode(nombreProfesional)}</strong>. Nos encantaría saber cómo fue tu experiencia: solo son unas estrellas y un comentario. Puedes responder de forma anónima.")
                 .Replace("{{nombre_profesional}}", System.Net.WebUtility.HtmlEncode(nombreProfesional))
                 .Replace("{{nombre_institucion}}", System.Net.WebUtility.HtmlEncode(institucion))
                 .Replace("{{url_encuesta}}", url);
@@ -127,7 +130,7 @@ namespace Fimel.Site.Services
             var correo = new EnvioCorreo
             {
                 Destinatarios = new List<string> { encuesta.CorreoPaciente },
-                Asunto = $"¿Cómo fue tu atención con {nombreProfesional}?",
+                Asunto = encuesta.Origen == EncuestaAtencion.OrigenPublica ? $"Tu opinión sobre {nombreProfesional}" : $"¿Cómo fue tu atención con {nombreProfesional}?",
                 CuerpoCorreo = cuerpo,
                 ResponderA = !string.IsNullOrWhiteSpace(profesional?.Email) ? profesional!.Email : encuesta.Institucion?.Email
             };

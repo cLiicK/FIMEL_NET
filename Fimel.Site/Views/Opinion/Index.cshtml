@@ -37,6 +37,11 @@
         .error { background: #fdecec; color: #b03030; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; font-size: 14px; }
         .nota { font-size: 12px; color: #7a8794; margin-top: 14px; text-align: center; }
         .opcional { font-weight: 400; color: #7a8794; font-size: 13px; }
+        .aviso-negativa { background: #fff8db; border: 2px solid #e8c34a; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin: -6px 0 20px; }
+        .aviso-negativa p { margin: 6px 0 8px; }
+        .aviso-negativa .ejemplo { font-style: italic; margin-top: 4px; }
+        .aviso-negativa .mal { color: #d9534f; font-style: normal; font-weight: 700; margin-right: 4px; }
+        .aviso-negativa .bien { color: #1e8a4c; font-style: normal; font-weight: 700; margin-right: 4px; }
     </style>
 </head>
 <body>
@@ -73,6 +78,13 @@
                 </div>
             </div>
 
+            <div class="aviso-negativa" id="avisoNegativa" hidden>
+                <strong>Las opiniones críticas también nos sirven, si se basan en hechos.</strong>
+                <p>Cuenta qué pasó en tu atención. No publicamos insultos, acusaciones ni juicios sobre la capacidad del profesional.</p>
+                <div class="ejemplo"><span class="mal">&#10007;</span> "Es pésima, no sabe nada."</div>
+                <div class="ejemplo"><span class="bien">&#10003;</span> "Esperé 40 minutos y la consulta duró 10; no me explicó los resultados."</div>
+            </div>
+
             <div class="pregunta">
                 <label for="Comentario">Comentario <span class="opcional">(opcional)</span></label>
                 <textarea name="Comentario" id="Comentario" maxlength="2000"></textarea>
@@ -85,7 +97,7 @@
             </div>
 
             <button type="submit" class="boton">Enviar opinión</button>
-            <p class="nota" id="notaAnonimo">Tu profesional verá tu nombre junto a tu opinión.</p>
+            <p class="nota" id="notaAnonimo">Tu opinión se publicará en el perfil del profesional con tu nombre de pila y la inicial de tu apellido.</p>
         </form>
     </div>
 
@@ -100,12 +112,17 @@
                     nombreOriginal = nombre.value;
                     nombre.value = '';
                     nombre.disabled = true;
-                    nota.textContent = 'Tu opinión se guardará sin tu nombre ni ningún dato que te identifique.';
+                    nota.textContent = 'Tu opinión se publicará como "Anónimo", sin tu nombre ni ningún dato que te identifique.';
                 } else {
                     nombre.disabled = false;
                     nombre.value = nombreOriginal;
-                    nota.textContent = 'Tu profesional verá tu nombre junto a tu opinión.';
+                    nota.textContent = 'Tu opinión se publicará en el perfil del profesional con tu nombre de pila y la inicial de tu apellido.';
                 }
+            });
+            document.querySelectorAll('input[name=Calificacion]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    document.getElementById('avisoNegativa').hidden = parseInt(r.value, 10) > 3;
+                });
             });
             document.getElementById('formOpinion').addEventListener('submit', function (e) {
                 if (!document.querySelector('input[name=Calificacion]:checked')) {

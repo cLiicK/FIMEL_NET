@@ -1,0 +1,54 @@
+/* Páginas públicas: directorio, perfil del profesional y registro gratuito */
+:root {
+    --pub-azul: #0d86b3;
+    --pub-azul-oscuro: #0a6a8e;
+    --pub-rosa: #f78a8a;
+    --pub-texto: #1a2a3a;
+    --pub-suave: #6c7a89;
+    --pub-fondo: #f4f7f9;
+    --pub-borde: #e3e9ee;
+    --pub-estrella: #f5b301;
+}
+
+body.pub { background: var(--pub-fondo); color: var(--pub-texto); font-family: 'Open Sans', Arial, sans-serif; }
+.pub h1, .pub h2, .pub h3 { font-family: 'Signika Negative', 'Open Sans', sans-serif; }
+.pub a { color: var(--pub-azul); }
+
+.pub-header { background: #fff; border-bottom: 3px solid var(--pub-rosa); }
+.pub-logo img { height: 40px; }
+.pub-nav-link { color: var(--pub-texto) !important; text-decoration: none; font-size: 14px; font-weight: 600; }
+.pub-btn-acento { background: var(--pub-azul); color: #fff !important; font-weight: 600; border-radius: 20px; padding: 6px 14px; }
+.pub-btn-acento:hover { background: var(--pub-azul-oscuro); }
+.pub-footer { color: var(--pub-suave); font-size: 13px; border-top: 1px solid var(--pub-borde); margin-top: 40px; }
+
+.pub-card { background: #fff; border-radius: 14px; box-shadow: 0 1px 8px rgba(16, 40, 60, .06); padding: 22px; margin-bottom: 18px; }
+.pub-card h2 { font-size: 20px; color: var(--pub-azul); margin-bottom: 14px; }
+.pub-btn { background: var(--pub-azul); color: #fff !important; border: 0; border-radius: 10px; font-weight: 600; padding: 10px 18px; }
+.pub-btn:hover { background: var(--pub-azul-oscuro); color: #fff; }
+.pub-btn-borde { background: #fff; color: var(--pub-azul); border: 1px solid var(--pub-azul); border-radius: 10px; font-weight: 600; padding: 10px 18px; }
+.pub-btn-borde:hover { background: #eef7fb; }
+
+.pub-estrellas { color: var(--pub-estrella); letter-spacing: 1px; white-space: nowrap; }
+.pub-estrellas .vacia { color: #d3d9df; }
+
+.pub-foto { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; background: #e8eef2; flex-shrink: 0; }
+.pub-foto-iniciales { width: 110px; height: 110px; border-radius: 50%; background: #dceef6; color: var(--pub-azul); display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 700; flex-shrink: 0; }
+.pub-foto-sm, .pub-foto-sm.pub-foto-iniciales { width: 72px; height: 72px; font-size: 24px; }
+
+.pub-chip { display: inline-block; background: #eef7fb; color: var(--pub-azul-oscuro); border: 1px solid #cfe6f0; border-radius: 14px; padding: 3px 10px; font-size: 13px; margin: 0 6px 6px 0; }
+.pub-badge-verificada { display: inline-block; background: #e8f6ee; color: #1e8a4c; border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+.pub-muted { color: var(--pub-suave); }
+
+.pub-prestacion { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--pub-borde); }
+.pub-prestacion:last-child { border-bottom: 0; }
+.pub-opinion { padding: 14px 0; border-bottom: 1px solid var(--pub-borde); }
+.pub-opinion:last-child { border-bottom: 0; }
+
+.pub-buscador { background: linear-gradient(135deg, #0d86b3 0%, #0a6a8e 100%); color: #fff; padding: 36px 0 30px; }
+.pub-buscador h1 { font-size: 28px; }
+.pub-resultado { display: flex; gap: 16px; align-items: flex-start; text-decoration: none; color: inherit; }
+.pub-resultado:hover .pub-resultado-nombre { text-decoration: underline; }
+.pub-resultado-nombre { font-size: 18px; font-weight: 700; color: var(--pub-azul); }
+
+.pub-sticky { position: sticky; top: 16px; }
+.pub-aviso { background: #fff8db; border: 2px solid #e8c34a; border-radius: 12px; padding: 14px 16px; font-size: 14px; }
