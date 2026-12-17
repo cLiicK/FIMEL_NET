@@ -701,3 +701,151 @@ main {
     color: #6c757d; /* Texto m�s apagado */
     cursor: not-allowed; /* Cursor de prohibido */
 }
+/* =====================================================================
+   MÓVIL (< 768px). Todo lo de abajo queda dentro de este media query
+   para no alterar la vista de escritorio.
+   ===================================================================== */
+@media (max-width: 767.98px) {
+  html, body { overflow-x: hidden; }
+
+  body::after { height: 220px; }
+
+  /* Layout: barra superior + menú lateral deslizable */
+  main { flex-direction: column; }
+
+  .topbar-mobile {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding: 0 12px;
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(17, 17, 17, 0.08);
+  }
+
+  .btn-menu-mobile {
+    border: none;
+    background: #F2FAFD;
+    color: #0E96CC;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+
+  .topbar-mobile-logo img { height: 30px; }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    z-index: 1050;
+    width: 260px;
+    max-width: 85vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 70px;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+  }
+
+  body.sidebar-open .sidebar { transform: translateX(0); }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease;
+  }
+
+  body.sidebar-open .sidebar-backdrop { opacity: 1; visibility: visible; }
+  body.sidebar-open { overflow: hidden; }
+
+  .sidebar .nav-item.mt-5 { margin-top: 1rem !important; }
+
+  /* Contenido */
+  .container-9 {
+    width: 100%;
+    padding: 12px 8px;
+  }
+
+  #content-wrapper h2 { font-size: 1.35rem; }
+
+  /* Columnas de ancho fijo (col-2, col-3, col-4...) sin breakpoint: en móvil se apilan */
+  #content-wrapper .row > [class*="col-"]:not([class*="col-sm"]):not([class*="col-md"]):not([class*="col-lg"]):not([class*="col-xl"]):not(.col-auto),
+  .modal .row > [class*="col-"]:not([class*="col-sm"]):not([class*="col-md"]):not([class*="col-lg"]):not([class*="col-xl"]):not(.col-auto) {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  #content-wrapper .row { row-gap: 8px; }
+
+  .div-buscar { padding: 14px; }
+  .div-buscar .d-flex { flex-wrap: wrap; }
+
+  /* Accesos rápidos de inicio */
+  .acc-home { margin-bottom: 10px; }
+
+  /* Tablas: desplazamiento horizontal en vez de desbordar la pantalla */
+  .dataTables_wrapper,
+  .table-basic {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_filter,
+  .dataTables_wrapper .dataTables_info,
+  .dataTables_wrapper .dataTables_paginate {
+    float: none;
+    text-align: left;
+    margin-bottom: 6px;
+  }
+
+  .dataTables_wrapper .dataTables_filter input { margin-left: 0; width: 100%; }
+
+  .table tbody td { font-size: 13px; }
+
+  /* Pestañas: scroll horizontal si no caben */
+  .nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .nav-tabs .nav-link { white-space: nowrap; }
+
+  /* Modales a casi pantalla completa */
+  .modal-dialog { margin: 0.5rem; }
+
+  /* Calendario */
+  #calendar { height: auto; }
+
+  .fc .fc-toolbar.fc-header-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .fc .fc-toolbar-title { font-size: 1rem !important; }
+
+  .fc .fc-button { padding: 4px 9px !important; font-size: 0.75rem !important; }
+
+  /* Login */
+  .div-login {
+    width: 100%;
+    margin: 18vh auto 0;
+    padding: 20px 12px;
+  }
+
+  .div-logo img { width: 55%; }
+}

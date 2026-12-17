@@ -69,7 +69,15 @@
 </head>
 <body>
     <main>
-        <ul class="navbar-nav bg-white sidebar">
+        @* Barra superior y fondo del menú: solo en móvil (d-md-none), en desktop no se muestran *@
+        <div class="topbar-mobile d-md-none">
+            <button type="button" class="btn-menu-mobile" id="btnMenuMobile" aria-label="Abrir menú" aria-controls="sidebarMenu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a href="@Url.Action("Inicio", "Login")" class="topbar-mobile-logo"><img src="~/img/logo1.svg" alt="Fimel"></a>
+        </div>
+        <div class="sidebar-backdrop d-md-none" id="sidebarBackdrop"></div>
+        <ul class="navbar-nav bg-white sidebar" id="sidebarMenu">
             <div class="text-center d-none d-md-inline">
                 <a class="sidebar-brand logo-large" href="">
                     <img src="~/img/logo1.svg">
@@ -132,6 +140,21 @@
     @RenderSection("scripts", required: false)
 
     <script>
+        // Menú lateral en móvil: se abre/cierra con el botón de la barra superior
+        (function () {
+            const btn = document.getElementById('btnMenuMobile');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!btn) return;
+            const setOpen = (open) => {
+                document.body.classList.toggle('sidebar-open', open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            };
+            btn.addEventListener('click', () => setOpen(!document.body.classList.contains('sidebar-open')));
+            backdrop.addEventListener('click', () => setOpen(false));
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+            window.addEventListener('resize', () => { if (window.innerWidth >= 768) setOpen(false); });
+        })();
+
         let usuarioActivo = false;
         const intervaloPing = 5 * 60 * 1000; // 🔁 Ping cada 5 minutos
         const tiempoInactividadMax = 15 * 60 * 1000; // ⏱ Si lleva más de 15 minutos inactivo, no se hace ping

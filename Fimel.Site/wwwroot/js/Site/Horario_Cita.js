@@ -322,7 +322,8 @@ var ModuloHorarioCita = (function () {
             if (minutosGrilla !== 30) slotMinTime = slotMinTime.substring(0, 2) + ':00:00';
 
             var calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'timeGrid3Day',
+                // En pantallas chicas parte en vista de un día (en desktop se mantiene 3 días)
+                initialView: window.innerWidth < 768 ? 'timeGridDay' : 'timeGrid3Day',
                 locale: 'es',
                 timeZone: 'local',
                 slotDuration: '00:' + String(minutosGrilla).padStart(2, '0') + ':00',
