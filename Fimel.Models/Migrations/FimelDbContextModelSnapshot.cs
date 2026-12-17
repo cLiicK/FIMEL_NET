@@ -274,6 +274,9 @@ namespace Fimel.Models.Migrations
                     b.Property<TimeSpan>("DuracionBloqueHorario")
                         .HasColumnType("time");
 
+                    b.Property<bool>("EncuestaAutomatica")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("FechaCreacion")
                         .HasColumnType("datetime2");
 
@@ -550,6 +553,88 @@ namespace Fimel.Models.Migrations
                         {
                             t.ExcludeFromMigrations();
                         });
+                });
+
+            modelBuilder.Entity("Fimel.Models.EncuestaAtencion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Anonimo")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("Calificacion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comentario")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("CorreoPaciente")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ExplicacionClara")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaRespuesta")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaVencimiento")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("IdConsulta")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdInstitucion")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdPaciente")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdProfesional")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NombrePaciente")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool?>("Puntualidad")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("Recomendacion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Vigente")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("IdInstitucion", "FechaRespuesta");
+
+                    b.HasIndex("IdProfesional", "FechaRespuesta");
+
+                    b.ToTable("EncuestasAtencion", (string)null);
                 });
 
             modelBuilder.Entity("Fimel.Models.ExamenPaciente", b =>

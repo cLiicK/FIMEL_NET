@@ -44,6 +44,7 @@ builder.Services.AddHostedService<ProximoControlBackgroundService>();
 builder.Services.AddHostedService<RecordatorioBackgroundService>();
 builder.Services.AddHostedService<RecordatorioCitaBackgroundService>();
 builder.Services.AddHostedService<SuscripcionesBackgroundService>();
+builder.Services.AddHostedService<EncuestaAtencionBackgroundService>();
 
 builder.Services.AddDistributedSqlServerCache(options =>
 {
