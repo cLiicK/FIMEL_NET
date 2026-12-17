@@ -117,12 +117,55 @@ namespace Fimel.Site.Controllers
                 string saludo = string.IsNullOrWhiteSpace(encuesta.NombrePaciente) ? "Hola" : $"Hola {encuesta.NombrePaciente.Split(' ')[0]}";
                 string mensaje = $"{saludo}, gracias por atenderte con {profesional}. ¿Nos cuentas cómo fue tu atención? Toma menos de un minuto: {url}";
 
-                return Json(new { success = true, url, mensaje, telefono, nombre = encuesta.NombrePaciente });
+                return Json(new
+                {
+                    success = true,
+                    url,
+                    mensaje,
+                    telefono,
+                    nombre = encuesta.NombrePaciente,
+                    token = encuesta.Token,
+                    correo = encuesta.CorreoPaciente
+                });
             }
             catch (Exception ex)
             {
                 Logger.Log($"Error Opiniones GenerarLink: {ex}");
                 return Json(new { success = false, message = "No se pudo generar el link." });
+            }
+        }
+
+        /// <summary>Envía al correo del paciente el link de una encuesta ya generada (botón "Enviar por correo").</summary>
+        [HttpPost]
+        public IActionResult EnviarCorreo(string token)
+        {
+            Usuarios? usuario = UsuarioSesion();
+            if (usuario == null) return Json(new { success = false, message = "Tu sesión expiró. Vuelve a ingresar." });
+
+            try
+            {
+                EncuestaAtencion? encuesta = string.IsNullOrWhiteSpace(token) ? null
+                    : APIBase.Get<EncuestaAtencion>($"EncuestasAtencion/Token/{Uri.EscapeDataString(token)}");
+                if (encuesta == null || encuesta.IdProfesional != usuario.Id)
+                    return Json(new { success = false, message = "No se encontró la encuesta." });
+                if (encuesta.FechaRespuesta != null)
+                    return Json(new { success = false, message = "El paciente ya respondió esta encuesta." });
+                if (string.IsNullOrWhiteSpace(encuesta.CorreoPaciente))
+                    return Json(new { success = false, message = "El paciente no tiene un correo registrado." });
+
+                // EnviarCorreo no lanza excepción: si falla queda en el log y en BitacoraMensajerias
+                Task.Run(() =>
+                {
+                    try { Services.EncuestaAtencionBackgroundService.EnviarEncuesta(encuesta); }
+                    catch (Exception ex) { Logger.Log($"Error al enviar encuesta {encuesta.Id} por correo: {ex}"); }
+                });
+
+                return Json(new { success = true, message = $"Se envió la encuesta a {encuesta.CorreoPaciente}." });
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"Error Opiniones EnviarCorreo: {ex}");
+                return Json(new { success = false, message = "No se pudo enviar el correo." });
             }
         }
 

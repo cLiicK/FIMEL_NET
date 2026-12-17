@@ -24,12 +24,28 @@ var ModuloOpinionLink = (function () {
                 '<p style="font-size:14px">Envía este link' + para + '. Sirve para una sola respuesta y vence en 15 días.</p>' +
                 '<input type="text" class="form-control" id="txtLinkOpinion" readonly value="' + escapar(datos.url) + '">' +
                 '<div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">' +
+                (datos.correo
+                    ? '  <button type="button" class="btn btn-primary" id="btnCorreoLinkOpinion" title="' + escapar(datos.correo) + '"><i class="fas fa-envelope me-1"></i> Enviar por correo</button>'
+                    : '') +
                 '  <button type="button" class="btn btn-outline-secondary" id="btnCopiarLinkOpinion"><i class="fas fa-copy me-1"></i> Copiar mensaje</button>' +
                 '  <a class="btn btn-success" target="_blank" rel="noopener" href="' + wa + '"><i class="fab fa-whatsapp me-1"></i> Enviar por WhatsApp</a>' +
                 '</div>',
             showConfirmButton: true,
             confirmButtonText: 'Cerrar',
             didOpen: function () {
+                $('#btnCorreoLinkOpinion').on('click', function () {
+                    const $btn = $(this).prop('disabled', true);
+                    $.ajax({
+                        url: $('#hdnURL_GenerarLinkOpinion').val().replace(/GenerarLink$/, 'EnviarCorreo'),
+                        method: 'POST',
+                        data: { token: datos.token },
+                        success: function (r) {
+                            if (r && r.success) $btn.html('<i class="fas fa-check me-1"></i> Correo enviado');
+                            else { $btn.prop('disabled', false); alert((r && r.message) || 'No se pudo enviar el correo.'); }
+                        },
+                        error: function () { $btn.prop('disabled', false); alert('No se pudo enviar el correo.'); }
+                    });
+                });
                 $('#btnCopiarLinkOpinion').on('click', function () {
                     const listo = function () { $('#btnCopiarLinkOpinion').html('<i class="fas fa-check me-1"></i> Copiado'); };
                     if (navigator.clipboard && window.isSecureContext) {
