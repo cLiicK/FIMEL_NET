@@ -49,6 +49,9 @@ namespace Fimel.Models
         public string? Inmunizaciones { get; set; }
         public int? Talla { get; set; }
 
+        /// <summary>Institución dueña de la ficha. Cada institución tiene su propia ficha del paciente (mismo RUT puede repetirse entre instituciones).</summary>
+        public int? IdInstitucion { get; set; }
+
         [NotMapped]
         public Usuarios? UsuarioConectado { get; set; }
     }

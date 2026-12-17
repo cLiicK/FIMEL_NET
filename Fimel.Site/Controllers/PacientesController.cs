@@ -14,6 +14,9 @@ namespace Fimel.Site.Controllers
         private readonly APIClient APIBase;
         public PacientesController(IConfiguration config) => APIBase = new APIClient(config["API_URL"]);
 
+        /// <summary>Id del usuario en sesión: la API lo usa para acotar las búsquedas de pacientes a su institución.</summary>
+        private int? IdUsuarioSesion() => new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"))?.Id;
+
 
         public ActionResult FichaPaciente()
         {
@@ -35,7 +38,7 @@ namespace Fimel.Site.Controllers
                 query.UsuarioId = usuario.Id;
                 List<Pacientes> pacientes = APIBase.Get<List<Pacientes>>("Pacientes/GetByCriteria", query);
 
-                return Json(new { success = true, data = pacientes});
+                return Json(new { success = true, data = pacientes ?? new List<Pacientes>() });
             }
             catch (Exception ex)
             {
@@ -50,7 +53,7 @@ namespace Fimel.Site.Controllers
             {
                 string idPaciente = new Utileria().DesencryptarBase64(idEncrypted);
 
-                Pacientes paciente = APIBase.Get<Pacientes>($"Pacientes/{Convert.ToInt32(idPaciente)}");
+                Pacientes paciente = APIBase.Get<Pacientes>($"Pacientes/{Convert.ToInt32(idPaciente)}?usuarioId={IdUsuarioSesion()}");
 
                 return View(paciente);
             }
@@ -65,7 +68,7 @@ namespace Fimel.Site.Controllers
         {
             try
             {
-                Pacientes paciente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rutPaciente}");
+                Pacientes paciente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rutPaciente}?usuarioId={IdUsuarioSesion()}");
                 if (paciente == null) { paciente = new Pacientes(); }
                 paciente.UsuarioConectado = new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
                 return Json(paciente);
@@ -81,7 +84,7 @@ namespace Fimel.Site.Controllers
         {
             try
             {
-                Pacientes paciente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{numDoc}");
+                Pacientes paciente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{numDoc}?usuarioId={IdUsuarioSesion()}");
                 if (paciente == null) { paciente = new Pacientes(); }
                 paciente.UsuarioConectado = new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
                 return Json(paciente);
@@ -102,7 +105,7 @@ namespace Fimel.Site.Controllers
             {
                 Pacientes nuevoPaciente = JsonConvert.DeserializeObject<Pacientes>(datosPaciente);
 
-                Pacientes exist = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{nuevoPaciente.Rut}");
+                Pacientes exist = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{nuevoPaciente.Rut}?usuarioId={IdUsuarioSesion()}");
 
                 if (exist != null)
                 {
@@ -138,11 +141,11 @@ namespace Fimel.Site.Controllers
                 Pacientes pacienteConsultado = null;
                 if (paciente.TipoDocumento == EnumTiposDocumento.RUT.ToString())
                 {
-                    pacienteConsultado = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{paciente.Rut.Value}");
+                    pacienteConsultado = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{paciente.Rut.Value}?usuarioId={IdUsuarioSesion()}");
                 }
                 else
                 {
-                    pacienteConsultado = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{paciente.NumeroDocumento}");
+                    pacienteConsultado = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{paciente.NumeroDocumento}?usuarioId={IdUsuarioSesion()}");
                 }
 
                 paciente.Id = pacienteConsultado.Id;

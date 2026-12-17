@@ -53,6 +53,7 @@ namespace Fimel.Models
         {
             modelBuilder.Entity<Consultas>().ToTable("Consultas");
             modelBuilder.Entity<Pacientes>().ToTable("Pacientes");
+            modelBuilder.Entity<Pacientes>().HasIndex(p => new { p.IdInstitucion, p.Rut });
             modelBuilder.Entity<Usuarios>().ToTable("Usuarios", t => t.ExcludeFromMigrations());
 
             modelBuilder.Entity<Usuarios>()

@@ -974,6 +974,9 @@ namespace Fimel.Models.Migrations
                     b.Property<string>("GrupoRH")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("IdInstitucion")
+                        .HasColumnType("int");
+
                     b.Property<string>("IdentidadGenero")
                         .HasColumnType("nvarchar(max)");
 
@@ -1041,6 +1044,8 @@ namespace Fimel.Models.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IdInstitucion", "Rut");
 
                     b.ToTable("Pacientes", (string)null);
                 });
