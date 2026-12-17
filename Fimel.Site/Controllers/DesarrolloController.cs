@@ -8,6 +8,7 @@ namespace Fimel.Site.Controllers
     /// <summary>
     /// Herramientas de prueba que solo responden con ASPNETCORE_ENVIRONMENT=Development (en el servidor devuelven 404).
     /// </summary>
+    [Fimel.Site.Filters.PermitirSinSesion]
     public class DesarrolloController : Controller
     {
         private readonly APIClient _api;

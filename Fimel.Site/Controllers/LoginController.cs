@@ -17,21 +17,26 @@ namespace Fimel.Site.Controllers
         private readonly APIClient APIBase;
         public LoginController(IConfiguration config) { this.config = config; APIBase = new APIClient(config["API_URL"]); }
 
+        [Fimel.Site.Filters.PermitirSinSesion]
         public IActionResult Index()
         {
             return RedirectToAction("Login", "Login");
         }
 
-        public ActionResult Login(string? returnUrl = null)
+        [Fimel.Site.Filters.PermitirSinSesion]
+        public ActionResult Login(string? returnUrl = null, bool sesionExpirada = false)
         {
             HttpContext.Session.Remove("UsuarioConectado");
             // Solo URLs del propio sitio (evita redirecciones abiertas a otros dominios)
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 ViewBag.ReturnUrl = returnUrl;
+            if (sesionExpirada)
+                ViewBag.MensajeError = Fimel.Site.Filters.SesionRequeridaFilter.MensajeSesionCaducada;
             return View(new Usuarios());
         }
 
         [HttpPost]
+        [Fimel.Site.Filters.PermitirSinSesion]
         public ActionResult Login(string usuario, string password, string? returnUrl = null)
         {
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
@@ -75,6 +80,7 @@ namespace Fimel.Site.Controllers
             return View();
         }
 
+        [Fimel.Site.Filters.PermitirSinSesion]
         public ActionResult RecuperarContrasenia()
         {
             HttpContext.Session.Remove("UsuarioConectado");
@@ -82,6 +88,7 @@ namespace Fimel.Site.Controllers
         }
 
         [HttpPost]
+        [Fimel.Site.Filters.PermitirSinSesion]
         public ActionResult RecuperarContrasenia(string email)
         {
             try
@@ -131,6 +138,7 @@ namespace Fimel.Site.Controllers
         }
 
         [IgnoreAntiforgeryToken]
+        [Fimel.Site.Filters.PermitirSinSesion]
         public IActionResult CambiarContrasenia()
         {
             try
@@ -154,6 +162,7 @@ namespace Fimel.Site.Controllers
         }
 
         [HttpPost]
+        [Fimel.Site.Filters.PermitirSinSesion]
         public ActionResult GuardarNuevaContrasenia(string password1, string password2, string usuarioEncryptado)
         {
             string idUsuario;
@@ -202,6 +211,7 @@ namespace Fimel.Site.Controllers
         }
 
         [HttpGet]
+        [Fimel.Site.Filters.PermitirSinSesion]
         public IActionResult PingSesion()
         {
             try

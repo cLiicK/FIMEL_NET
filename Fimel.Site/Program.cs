@@ -25,7 +25,11 @@ var cultureInfo = new CultureInfo("es-CL");
 CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 
-builder.Services.AddControllersWithViews(o => o.Filters.Add<Fimel.Site.Filters.SuscripcionActivaFilter>())
+builder.Services.AddControllersWithViews(o =>
+{
+    o.Filters.Add<Fimel.Site.Filters.SesionRequeridaFilter>();
+    o.Filters.Add<Fimel.Site.Filters.SuscripcionActivaFilter>();
+})
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
 

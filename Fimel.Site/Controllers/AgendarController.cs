@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Fimel.Site.Controllers
 {
+    [Fimel.Site.Filters.PermitirSinSesion]
     public class AgendarController : Controller
     {
         private readonly APIClient _api;

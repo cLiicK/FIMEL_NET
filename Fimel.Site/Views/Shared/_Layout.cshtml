@@ -64,6 +64,7 @@
 
     <script src="~/js/Site/Utils.js" asp-append-version="true" type="text/javascript"></script>
     <script src="~/js/Site/Shared.js" asp-append-version="true" type="text/javascript"></script>
+    <script src="~/js/Site/Sesion.js" asp-append-version="true" type="text/javascript"></script>
     <script type="text/javascript" src="~/lib/bootstrap-5/js/popper.min.js"></script>
     <script type="text/javascript" src="~/lib/bootstrap-5/js/bootstrap.min.js"></script>
 </head>
@@ -202,20 +203,7 @@
             })
             .then(data => {
                 if (data.estado === 'expirada') {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Sesión expirada',
-                        text: 'Tu sesión ha expirado. Serás redirigido al login.',
-                        confirmButtonText: 'Aceptar',
-                        allowOutsideClick: false,
-                        allowEscapeKey: false,
-                        showConfirmButton: true
-                    }).then(() => {
-                        // Limpiar cualquier dato de sesión en el cliente
-                        sessionStorage.clear();
-                        localStorage.clear();
-                        window.location.href = '/Login/Login';
-                    });
+                    FimelSesion.mostrarCaducada();
                 }
             })
             .catch((error) => {
