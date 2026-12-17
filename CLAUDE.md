@@ -85,6 +85,10 @@ Cada institución tiene su propia ficha del paciente (`Pacientes.IdInstitucion`,
 - `ProximoControlBackgroundService` — notificaciones de próximos controles.
 - `RecordatorioBackgroundService` — diario a las 08:00, envío de recordatorios manuales.
 - `RecordatorioCitaBackgroundService` — diario a las 08:00, recordatorios de citas.
+- `EncuestaAtencionBackgroundService` — diario a las 19:00, encuesta de opinión a pacientes atendidos ese día, solo de profesionales con `ConfiguracionUsuario.EncuestaAutomatica` (desactivado por defecto). Tope diario y pausa entre correos (`EncuestaAtencion:MaxCorreosDiarios`, `SegundosEntreCorreos`) para no gatillar el bloqueo por envío masivo; la API no repite paciente/profesional en 30 días.
+
+### Opiniones de pacientes
+`EncuestasAtencion` guarda cada encuesta con un token de un solo uso (vence en 15 días). El paciente responde en la página pública `/Opinion/{token}` (`OpinionController`, sin sesión); si marca anónimo, la API borra paciente, consulta, nombre y correo. El profesional pide la opinión con el botón "Pedir opinión" (ficha del paciente y al grabar consulta: copiar link o WhatsApp) y ve las respuestas en `Opiniones/Index`; un Administrador ve las de todos los usuarios de su institución.
 
 ### Email
 `Utileria.EnviarCorreo(EnvioCorreo correo, List<(string Path, string ContentId, string Mime)>? imagenes, string? displayName)` envía vía SMTP según `SMTP_Config` (`Domain`, `Port`, `Usuario` de login si difiere del remitente `Correo`, `Contrasena`, `EnableSsl`, `TimeoutMs`); `appsettings.Secrets.json` del Site sobrescribe esos valores (p.ej. relay de Brevo). Nunca lanza excepción (registra en el log y sigue); en flujos de citas se usa `EnviarCorreoEnSegundoPlano` para no hacer esperar al request. `Logger` tampoco lanza: si `RutaLogs` no es accesible escribe en `Logs` junto a la app. Las plantillas HTML están en `Fimel.Site/wwwroot/mails/`. Los logos de institución se almacenan como Base64 en la columna `Instituciones.Logo`.
