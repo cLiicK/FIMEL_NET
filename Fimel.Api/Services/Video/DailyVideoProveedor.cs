@@ -10,7 +10,7 @@ namespace Fimel.Api.Services.Video
 {
     /// <summary>
     /// Salas de Daily (daily.co) vía REST API: https://docs.daily.co/reference/rest-api
-    /// Cada cita tiene una sala privada (solo se entra con token) que abre 15 min antes y se cierra 30 min después,
+    /// Cada cita tiene una sala privada (solo se entra con token) que abre 5 min antes y se cierra 10 min después,
     /// expulsando a quien siga dentro. El paciente entra con un token de invitado y el profesional con uno de dueño.
     /// </summary>
     public class DailyVideoProveedor : IVideoProveedor
@@ -58,6 +58,9 @@ namespace Fimel.Api.Services.Video
                     exp,
                     eject_at_room_exp = true,
                     enable_prejoin_ui = true,
+                    // Botón Picture-in-Picture en Daily Prebuilt: el video queda flotando sobre otras pestañas y
+                    // programas (Chrome/Edge/Safari) sin reconectar la llamada
+                    enable_pip_ui = true,
                     lang = "es"
                     // enable_recording no se define: sin grabación
                 }

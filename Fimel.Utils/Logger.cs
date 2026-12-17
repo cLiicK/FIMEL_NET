@@ -9,97 +9,57 @@ namespace Fimel.Utils
 {
     public class Logger
     {
-        private static IConfiguration config = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
-        private static string _bandejaLogs = config["RutaLogs"];
+        // Se superpone appsettings.{Entorno}.json igual que en el resto de la app: el appsettings.json base trae una
+        // RutaLogs de desarrollo (D:\Proyectos\...) que en el servidor no existe.
+        private static IConfiguration config = new ConfigurationBuilder()
+            .AddJsonFile("appsettings.json", optional: true)
+            .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"}.json", optional: true)
+            .Build();
+        private static string _bandejaLogs = string.IsNullOrWhiteSpace(config["RutaLogs"]) ? "Logs" : config["RutaLogs"]!;
+        private static readonly object _lock = new object();
 
-        public static void Log(string texto)
+        private static string Fecha => $"{DateTime.Now.Year}{DateTime.Now.Month.ToString().PadLeft(2, '0')}{DateTime.Now.Day.ToString().PadLeft(2, '0')}";
+
+        private static string Formatear(string texto)
         {
-            try
-            {
-                StringBuilder stringBuilder = new StringBuilder();
-                stringBuilder.AppendLine("<strong>" + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + "</strong><br/>");
-                stringBuilder.AppendLine("     " + texto);
-                stringBuilder.AppendLine("<br/><br/>");
-                if (!Directory.Exists(_bandejaLogs))
-                {
-                    Directory.CreateDirectory(_bandejaLogs);
-                }
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.AppendLine("<strong>" + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + "</strong><br/>");
+            stringBuilder.AppendLine("     " + texto);
+            stringBuilder.AppendLine("<br/><br/>");
+            return stringBuilder.ToString();
+        }
 
-                string arg = $"{DateTime.Now.Year}{DateTime.Now.Month.ToString().PadLeft(2, '0')}{DateTime.Now.Day.ToString().PadLeft(2, '0')}.log";
-                string path = Path.Combine(_bandejaLogs, arg);
-                File.AppendAllText(path, stringBuilder.ToString());
-            }
-            catch (Exception ex)
+        /// <summary>
+        /// Escribe en la bandeja de logs. Nunca lanza excepción: se llama desde bloques catch que deben
+        /// "registrar y seguir" (p.ej. un correo que falla no puede botar el guardado de una cita).
+        /// Si RutaLogs no es accesible, cae a la carpeta Logs junto a la app.
+        /// </summary>
+        private static void Escribir(string nombreArchivo, string contenido)
+        {
+            lock (_lock)
             {
-                throw;
+                foreach (var carpeta in new[] { _bandejaLogs, Path.Combine(AppContext.BaseDirectory, "Logs") })
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(carpeta);
+                        File.AppendAllText(Path.Combine(carpeta, nombreArchivo), contenido);
+                        return;
+                    }
+                    catch
+                    {
+                        // probar la siguiente carpeta
+                    }
+                }
             }
         }
 
-        public static void Log(string filePrefix, string texto)
-        {
-            try
-            {
-                StringBuilder stringBuilder = new StringBuilder();
-                stringBuilder.AppendLine("<strong>" + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + "</strong><br/>");
-                stringBuilder.AppendLine("     " + texto);
-                stringBuilder.AppendLine("<br/><br/>");
-                if (!Directory.Exists(_bandejaLogs))
-                {
-                    Directory.CreateDirectory(_bandejaLogs);
-                }
+        public static void Log(string texto) => Escribir($"{Fecha}.log", Formatear(texto));
 
-                string arg = $"{filePrefix}_{DateTime.Now.Year}{DateTime.Now.Month.ToString().PadLeft(2, '0')}{DateTime.Now.Day.ToString().PadLeft(2, '0')}.log";
-                string path = Path.Combine(_bandejaLogs, arg);
-                File.AppendAllText(path, stringBuilder.ToString());
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
-        }
+        public static void Log(string filePrefix, string texto) => Escribir($"{filePrefix}_{Fecha}.log", Formatear(texto));
 
-        public static void LogRuteo(string texto)
-        {
-            try
-            {
-                StringBuilder stringBuilder = new StringBuilder();
-                stringBuilder.AppendLine("<strong>" + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + "</strong><br/>");
-                stringBuilder.AppendLine("     " + texto);
-                stringBuilder.AppendLine("<br/><br/>");
-                if (!Directory.Exists(_bandejaLogs))
-                {
-                    Directory.CreateDirectory(_bandejaLogs);
-                }
+        public static void LogRuteo(string texto) => Escribir($"seguimiento_{Fecha}.log", Formatear(texto));
 
-                string arg = $"seguimiento_{DateTime.Now.Year}{DateTime.Now.Month.ToString().PadLeft(2, '0')}{DateTime.Now.Day.ToString().PadLeft(2, '0')}.log";
-                string path = Path.Combine(_bandejaLogs, arg);
-                File.AppendAllText(path, stringBuilder.ToString());
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
-        }
-
-        public static void LogLiteral(string texto)
-        {
-            try
-            {
-                StringBuilder stringBuilder = new StringBuilder();
-                stringBuilder.AppendLine(texto);
-                if (!Directory.Exists(_bandejaLogs))
-                {
-                    Directory.CreateDirectory(_bandejaLogs);
-                }
-
-                string arg = $"reg_{DateTime.Now.Year}{DateTime.Now.Month.ToString().PadLeft(2, '0')}{DateTime.Now.Day.ToString().PadLeft(2, '0')}.log";
-                string path = Path.Combine(_bandejaLogs, arg);
-                File.AppendAllText(path, stringBuilder.ToString());
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
-        }
+        public static void LogLiteral(string texto) => Escribir($"reg_{Fecha}.log", texto + Environment.NewLine);
     }
 }

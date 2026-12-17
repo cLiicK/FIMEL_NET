@@ -7,10 +7,10 @@ namespace Fimel.Utils
     /// </summary>
     public static class VideoconsultaHorario
     {
-        /// <summary>La sala se abre 15 minutos antes del inicio de la cita.</summary>
-        public static readonly TimeSpan AperturaAntes = TimeSpan.FromMinutes(15);
-        /// <summary>La sala se cierra (y expulsa a los participantes) 30 minutos después del término.</summary>
-        public static readonly TimeSpan CierreDespues = TimeSpan.FromMinutes(30);
+        /// <summary>La sala se abre 5 minutos antes del inicio de la cita.</summary>
+        public static readonly TimeSpan AperturaAntes = TimeSpan.FromMinutes(5);
+        /// <summary>La sala se cierra (y expulsa a los participantes) 10 minutos después del término.</summary>
+        public static readonly TimeSpan CierreDespues = TimeSpan.FromMinutes(10);
 
         private static readonly TimeZoneInfo Zona = ObtenerZona();
 

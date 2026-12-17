@@ -18,6 +18,7 @@
 								</div>
 								@using (Html.BeginForm("Login", "Login", FormMethod.Post, new { @id = "loginForm" }))
 								{
+									<input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" /> @* volver a esta página local tras iniciar sesión (p.ej. Iniciar videoconsulta desde el correo) *@
 									<div class="col-12 col-md-11 my-4">
 										<div class="form-floating mb-3 col-12 position-relative">
 											@Html.TextBoxFor(u => u.Usuario, new { @class = "form-control", @id = "floatingInput", @placeholder = "Ingresa tu usuario" })

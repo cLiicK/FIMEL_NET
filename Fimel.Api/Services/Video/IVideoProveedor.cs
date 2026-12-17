@@ -14,7 +14,7 @@ namespace Fimel.Api.Services.Video
         /// <summary>True si el proveedor está habilitado y configurado; si no, las citas se guardan sin sala.</summary>
         bool Disponible { get; }
 
-        /// <summary>Crea una sala privada para la cita, abierta entre 15 min antes del inicio y 30 min después del término.</summary>
+        /// <summary>Crea una sala privada para la cita, abierta entre 5 min antes del inicio y 10 min después del término.</summary>
         Task<SalaVideo> CrearSalaAsync(Cita cita);
 
         /// <summary>Elimina la sala (cita anulada o reagendada). No falla si la sala ya no existe.</summary>

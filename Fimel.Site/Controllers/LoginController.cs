@@ -22,15 +22,23 @@ namespace Fimel.Site.Controllers
             return RedirectToAction("Login", "Login");
         }
 
-        public ActionResult Login()
+        public ActionResult Login(string? returnUrl = null)
         {
             HttpContext.Session.Remove("UsuarioConectado");
+            // Solo URLs del propio sitio (evita redirecciones abiertas a otros dominios)
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                ViewBag.ReturnUrl = returnUrl;
             return View(new Usuarios());
         }
 
         [HttpPost]
-        public ActionResult Login(string usuario, string password)
+        public ActionResult Login(string usuario, string password, string? returnUrl = null)
         {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                ViewBag.ReturnUrl = returnUrl;
+            else
+                returnUrl = null;
+
             Usuarios usuarioBD = APIBase.Get<Usuarios>($"Usuarios/GetByNombreUsuario/{usuario}");
 
             if (usuarioBD != null)
@@ -48,6 +56,8 @@ namespace Fimel.Site.Controllers
 
                         HttpContext.Session.SetString("InstitucionSesion", JsonSerializer.Serialize(institucion));
                         HttpContext.Session.SetString("UsuarioConectado", JsonSerializer.Serialize(usuarioBD));
+                        if (returnUrl != null)
+                            return LocalRedirect(returnUrl);
                         return RedirectToAction("Inicio", "Login");
                     }
                 }

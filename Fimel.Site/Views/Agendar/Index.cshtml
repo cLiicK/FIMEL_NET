@@ -329,7 +329,6 @@
                         <label>Nota <span style="color:#aaa;font-weight:400">(opcional)</span></label>
                         <textarea id="inNota" placeholder="Motivo de la consulta u observaciones..."></textarea>
                     </div>
-                    @* VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
                     @if (ViewBag.VideoconsultaHabilitada == true)
                     {
                         <div>
@@ -340,7 +339,6 @@
                             <small style="color:#888;">Te enviaremos el link para unirte desde tu celular o computador.</small>
                         </div>
                     }
-                    *@
                     <button type="submit" class="btn-fimel" id="btnConfirmar">
                         <i class="fas fa-calendar-check me-2"></i>Confirmar cita
                     </button>
@@ -579,7 +577,7 @@
                     correo: document.getElementById('inCorreo').value,
                     telefono: document.getElementById('inTelefono').value,
                     nota: document.getElementById('inNota').value,
-                    // esVideoconsulta: !!(document.getElementById('inVideoconsulta') && document.getElementById('inVideoconsulta').checked), // VIDEOCONSULTA OCULTA (2026-11) - descomentar para reactivar
+                    esVideoconsulta: !!(document.getElementById('inVideoconsulta') && document.getElementById('inVideoconsulta').checked),
                     fechaHoraInicio: fechaInicio,
                     fechaHoraFin: fechaFin
                 });

@@ -33,6 +33,19 @@ var ModuloHistorialPaciente = (function () {
         return ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear();
     }
 
+    // URL de la Ficha Paciente con el paciente ya buscado (FichaPaciente lee ?p= o ?numDoc=&tipo= y busca solo).
+    // Si el paciente no tiene RUT ni N° de documento, cae al DetallePaciente como antes.
+    function urlFichaPaciente(p) {
+        if (!p) return '/Pacientes/FichaPaciente';
+        if (p.Rut && p.Dv) {
+            return '/Pacientes/FichaPaciente?p=' + encodeURIComponent(ObtenerRutSTR(p.Rut, p.Dv));
+        }
+        if (p.NumeroDocumento && p.TipoDocumento && p.TipoDocumento !== 'RUT') {
+            return '/Pacientes/FichaPaciente?numDoc=' + encodeURIComponent(p.NumeroDocumento) + '&tipo=' + encodeURIComponent(p.TipoDocumento);
+        }
+        return p.Id ? '/Pacientes/DetallePaciente?idEncrypted=' + btoa(p.Id.toString()) : '/Pacientes/FichaPaciente';
+    }
+
     function columnasPacientes() {
         return [
             {
@@ -60,8 +73,7 @@ var ModuloHistorialPaciente = (function () {
                 data: null,
                 orderable: false,
                 render: function (data, type, row) {
-                    const encryptedId = btoa(row.Id.toString());
-                    return `<a href="/Pacientes/DetallePaciente?idEncrypted=${encryptedId}" class="btn btn-ico" target="_blank"><i class="fas fa-clipboard-list"></i></a>`;
+                    return `<a href="${urlFichaPaciente(row)}" class="btn btn-ico" target="_blank" title="Ver ficha"><i class="fas fa-clipboard-list"></i></a>`;
                 }
             }
         ];
@@ -198,10 +210,9 @@ var ModuloHistorialPaciente = (function () {
                         orderable: false,
                         render: function (data, type, row) {
                             var p = row.Paciente || {};
-                            var encryptedId = p.Id ? btoa(p.Id.toString()) : '';
                             var email = p.Email || '';
                             return `
-                                <a href="/Pacientes/DetallePaciente?idEncrypted=${encryptedId}" class="btn btn-ico" target="_blank" title="Ver ficha"><i class="fas fa-clipboard-list"></i></a>
+                                <a href="${urlFichaPaciente(p)}" class="btn btn-ico" target="_blank" title="Ver ficha"><i class="fas fa-clipboard-list"></i></a>
                                 <button class="btn btn-ico" onclick="ModuloHistorialPaciente.EnviarCorreo(${row.Id}, '${email}')" title="Enviar correo recordatorio" ${!email ? 'disabled' : ''}>
                                     <i class="fas fa-envelope"></i>
                                 </button>`;
