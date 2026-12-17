@@ -53,7 +53,7 @@
                             else {
                                 btnGuardar.prop('disabled', false);
                                 btnGuardar.text('Guardar');
-                                Swal.fire('Error', response.message, 'error');
+                                Swal.fire('Error', response.message, 'error').then(() => { if (response.sesionExpirada) location.reload(); });
                                 return;
                             }
                         },
@@ -100,7 +100,7 @@
 
                         Swal.fire('¡Listo!', 'Enlace generado correctamente.', 'success');
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire('Error', response.message, 'error').then(() => { if (response.sesionExpirada) location.reload(); });
                     }
                 }).fail(() => {
                     Swal.fire('Error', 'Favor comuníquese con un administrador', 'error');
@@ -147,7 +147,7 @@
                         $('#divPreviewNuevoLogo').hide();
                         Swal.fire('Logo guardado', response.message, 'success');
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire('Error', response.message, 'error').then(() => { if (response.sesionExpirada) location.reload(); });
                     }
                     $(btn).prop('disabled', false).html('<i class="fas fa-upload me-1"></i> Subir logo');
                 },
@@ -188,7 +188,7 @@
                         $('#divPreviewNuevaFirma').hide();
                         Swal.fire('Firma guardada', response.message, 'success');
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire('Error', response.message, 'error').then(() => { if (response.sesionExpirada) location.reload(); });
                     }
                     $(btn).prop('disabled', false).html('<i class="fas fa-upload me-1"></i> Subir firma');
                 },
@@ -231,7 +231,7 @@
                         if (response.success) {
                             Swal.fire('Guardado', response.message, 'success');
                         } else {
-                            Swal.fire('Error', response.message, 'error');
+                            Swal.fire('Error', response.message, 'error').then(() => { if (response.sesionExpirada) location.reload(); });
                         }
                         $(btn).prop('disabled', false).html('<i class="fas fa-save me-1"></i> Guardar institución');
                     },
@@ -287,7 +287,7 @@
                             else {
                                 btnGuardar.prop('disabled', false);
                                 btnGuardar.text('Actualizar');
-                                Swal.fire('Error', response.message, 'error');
+                                Swal.fire('Error', response.message, 'error').then(() => { if (response.sesionExpirada) location.reload(); });
                                 return;
                             }
                         },
