@@ -75,13 +75,6 @@ namespace Fimel.Site.Controllers
             return View();
         }
 
-        public ActionResult PruebaHTmlToPDF()
-        {
-            string pathHtmlSource = Path.Combine(Directory.GetCurrentDirectory(), "Views", "Generics", "receta.html");
-            byte[] pdfBytes = new Utileria().HtmlToPDF(pathHtmlSource);
-            return File(pdfBytes, "application/pdf", "Receta.pdf");
-        }
-
         public ActionResult RecuperarContrasenia()
         {
             HttpContext.Session.Remove("UsuarioConectado");
