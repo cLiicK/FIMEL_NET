@@ -1,0 +1,13 @@
+@model string
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Revisa tu correo | Fimel";
+}
+<div class="container py-5">
+    <div class="pub-card mx-auto text-center" style="max-width: 560px">
+        <div style="font-size: 44px; color: var(--pub-azul)"><i class="fas fa-envelope-open-text"></i></div>
+        <h1 class="h4 mt-2">Revisa tu correo</h1>
+        <p>Te enviamos un link a <strong>@Model</strong> para confirmar tu cuenta. Al confirmarla, tu perfil queda publicado y puedes ingresar a completarlo.</p>
+        <p class="pub-muted small mb-0">Si no lo ves en unos minutos, revisa la carpeta de spam o vuelve a registrarte con el mismo correo para que te lo enviemos otra vez.</p>
+    </div>
+</div>

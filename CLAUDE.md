@@ -54,7 +54,7 @@ APIBase.Delete<bool>($"Pacientes/{id}");
 
 `API_URL` se resuelve por entorno vía `ASPNETCORE_ENVIRONMENT` (mecanismo estándar de ASP.NET Core: `appsettings.{Environment}.json` sobrescribe a `appsettings.json`). `Development` se fija en `Properties/launchSettings.json`; `Testing`/`Production` se fijan en los publish profiles (`Properties/PublishProfiles/*.pubxml`).
 
-**Excepción a tener en cuenta**: `Fimel.Utils.Utileria` arma su propio `APIClient` estático leyendo *solo* el `appsettings.json` base (`new ConfigurationBuilder().AddJsonFile("appsettings.json")`, sin overlay de entorno), a diferencia de los controllers del Site que reciben `IConfiguration` inyectado (ese sí resuelve por entorno). Esto afecta las llamadas a la API que hace `Utileria` (p.ej. `EnviarCorreo` registrando en `BitacoraMensajerias`): siempre usan el `API_URL` del `appsettings.json` base, independientemente del entorno desplegado.
+`Fimel.Utils.Utileria` arma su propio `APIClient` estático con su propio `ConfigurationBuilder`: `appsettings.json` + `appsettings.{ASPNETCORE_ENVIRONMENT}.json` + `appsettings.Secrets.json`, así que resuelve `API_URL` por entorno igual que los controllers (antes leía solo el base y en prod terminaba llamando a la API de testing).
 
 ### Serialización JSON — punto crítico
 - **Fimel.Api** usa `System.Text.Json` con policy **camelCase** (predeterminado).
@@ -85,6 +85,14 @@ Cada institución tiene su propia ficha del paciente (`Pacientes.IdInstitucion`,
 - `ProximoControlBackgroundService` — notificaciones de próximos controles.
 - `RecordatorioBackgroundService` — diario a las 08:00, envío de recordatorios manuales.
 - `RecordatorioCitaBackgroundService` — diario a las 08:00, recordatorios de citas.
+- `EncuestaAtencionBackgroundService` — diario a las 19:00, encuesta de opinión a pacientes atendidos ese día, solo de profesionales con `ConfiguracionUsuario.EncuestaAutomatica` (desactivado por defecto). Tope diario y pausa entre correos (`EncuestaAtencion:MaxCorreosDiarios`, `SegundosEntreCorreos`) para no gatillar el bloqueo por envío masivo; la API no repite paciente/profesional en 30 días.
+
+### Opiniones de pacientes
+`EncuestasAtencion` guarda cada encuesta con un token de un solo uso (vence en 15 días). El paciente responde en la página pública `/Opinion/{token}` (`OpinionController`, sin sesión); si marca anónimo, la API borra paciente, consulta, nombre y correo. El profesional pide la opinión con el botón "Pedir opinión" (ficha del paciente y al grabar consulta: copiar link o WhatsApp) y ve las respuestas en `Opiniones/Index`; un Administrador ve las de todos los usuarios de su institución.
+
+### Perfil público y plan gratuito
+`PerfilesPublicos` guarda la página pública de cada profesional (`/p/{slug}`, `PerfilController`): prestaciones (JSON), foto (Base64, 400px), temas, comuna y opiniones. Cualquier profesional (gratuito o de pago) la edita en `MiPerfil`. Las opiniones publicadas salen de `EncuestasAtencion`; las pedidas desde el perfil (`Origen = "Publica"`) se validan por correo y no llevan la marca `Verificada` (que sí tienen las que vienen de una consulta o paciente). El directorio está en `/profesionales` (búsqueda por texto y comuna).
+El registro libre (`/registro`) crea una institución propia, el usuario con perfil 5 `ProfesionalGratuito` y `Vigente = "P"` hasta confirmar el correo (`/registro/confirmar/{token}`). `PlanGratuitoFilter` limita a esos usuarios a `MiPerfil` y `Opiniones`. Un SuperAdmin los ve, exporta y activa como Especialista en `ProfesionalesGratuitos`.
 
 ### Email
 `Utileria.EnviarCorreo(EnvioCorreo correo, List<(string Path, string ContentId, string Mime)>? imagenes, string? displayName)` envía vía SMTP según `SMTP_Config` (`Domain`, `Port`, `Usuario` de login si difiere del remitente `Correo`, `Contrasena`, `EnableSsl`, `TimeoutMs`); `appsettings.Secrets.json` del Site sobrescribe esos valores (p.ej. relay de Brevo). Nunca lanza excepción (registra en el log y sigue); en flujos de citas se usa `EnviarCorreoEnSegundoPlano` para no hacer esperar al request. `Logger` tampoco lanza: si `RutaLogs` no es accesible escribe en `Logs` junto a la app. Las plantillas HTML están en `Fimel.Site/wwwroot/mails/`. Los logos de institución se almacenan como Base64 en la columna `Instituciones.Logo`.

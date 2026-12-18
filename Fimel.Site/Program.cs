@@ -29,6 +29,7 @@ builder.Services.AddControllersWithViews(o =>
 {
     o.Filters.Add<Fimel.Site.Filters.SesionRequeridaFilter>();
     o.Filters.Add<Fimel.Site.Filters.SuscripcionActivaFilter>();
+    o.Filters.Add<Fimel.Site.Filters.PlanGratuitoFilter>();
 })
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
@@ -50,6 +51,7 @@ builder.Services.AddHostedService<ProximoControlBackgroundService>();
 builder.Services.AddHostedService<RecordatorioBackgroundService>();
 builder.Services.AddHostedService<RecordatorioCitaBackgroundService>();
 builder.Services.AddHostedService<SuscripcionesBackgroundService>();
+builder.Services.AddHostedService<EncuestaAtencionBackgroundService>();
 
 builder.Services.AddDistributedSqlServerCache(options =>
 {

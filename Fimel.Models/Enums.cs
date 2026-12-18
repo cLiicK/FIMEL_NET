@@ -21,7 +21,8 @@ namespace Fimel.Models
             Administrador = 1,
             Especialista = 2,
             Administrativo = 3,
-            SuperAdmin = 4
+            SuperAdmin = 4,
+            ProfesionalGratuito = 5
         }
 
         public enum EnumTiposPlantillas

@@ -32,9 +32,11 @@ namespace Fimel.Utils
     {
         // appsettings.Secrets.json (opcional, no va a git) sobrescribe valores sensibles como SMTP_Config:Contrasena.
         // Se busca junto a la app publicada (servidor) y en la carpeta del proyecto (local: Fimel.Site\appsettings.Secrets.json,
-        // que no se copia a bin).
+        // que no se copia a bin). appsettings.{Entorno}.json se aplica igual que en los controllers, para que API_URL
+        // apunte a la API del entorno publicado (antes se leía solo el appsettings.json base).
         private static IConfiguration config = new ConfigurationBuilder()
             .AddJsonFile("appsettings.json")
+            .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"}.json", optional: true)
             .AddJsonFile("appsettings.Secrets.json", optional: true)
             .AddJsonFile(new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Directory.GetCurrentDirectory()),
                 "appsettings.Secrets.json", optional: true, reloadOnChange: false)

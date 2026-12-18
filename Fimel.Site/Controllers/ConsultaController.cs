@@ -178,6 +178,7 @@ namespace Fimel.Site.Controllers
                 {
                     response.Codigo = 200;
                     response.Mensaje = "CREADO CORRECTAMENTE";
+                    response.Id = nuevaConsulta.Id;
                 }
             }
             catch (Exception ex)

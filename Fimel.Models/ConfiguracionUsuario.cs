@@ -17,5 +17,7 @@ namespace Fimel.Models
         public int? MinAntHoras { get; set; }
         public int? MaxAntDias { get; set; }
         public string? Firma { get; set; }
+        /// <summary>Enviar por correo la encuesta de opinión a los pacientes atendidos (desactivado por defecto).</summary>
+        public bool EncuestaAutomatica { get; set; }
     }
 }

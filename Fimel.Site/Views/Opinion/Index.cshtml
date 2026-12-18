@@ -1,0 +1,136 @@
+@model Fimel.Site.Controllers.OpinionController.OpinionVM
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Tu opinión</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="~/img/favicon-32x32.png">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f6f8fa; color: #1a2a3a; margin: 0; }
+        .caja { max-width: 520px; margin: 4vh auto 4vh; background: #fff; border-radius: 12px; padding: 28px 22px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+        .logo { text-align: center; margin-bottom: 12px; }
+        .logo img { max-width: 140px; max-height: 80px; }
+        h1 { font-size: 20px; color: #0d86b3; margin: 0 0 6px; text-align: center; }
+        .sub { text-align: center; color: #5b6b7a; font-size: 14px; margin: 0 0 22px; }
+        .pregunta { margin: 0 0 22px; }
+        .pregunta > label, .pregunta > .titulo { display: block; font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+        .estrellas { display: flex; flex-direction: row-reverse; justify-content: center; gap: 6px; }
+        .estrellas input { display: none; }
+        .estrellas label { font-size: 40px; color: #d3d9df; cursor: pointer; line-height: 1; }
+        .estrellas input:checked ~ label, .estrellas label:hover, .estrellas label:hover ~ label { color: #f5b301; }
+        .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+        .opciones input { display: none; }
+        .opciones label { flex: 1; min-width: 70px; text-align: center; padding: 10px 6px; border: 1px solid #cfd8e0; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .opciones input:checked + label { background: #0d86b3; border-color: #0d86b3; color: #fff; }
+        textarea, input[type=text] { width: 100%; padding: 10px; border: 1px solid #cfd8e0; border-radius: 8px; font-size: 15px; font-family: inherit; }
+        textarea { min-height: 90px; resize: vertical; }
+        input[type=text]:disabled { background: #eef1f4; color: #9aa6b2; }
+        .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; cursor: pointer; }
+        .check input { width: 18px; height: 18px; }
+        .boton { display: block; width: 100%; margin-top: 8px; padding: 14px; border: 0; border-radius: 8px; font-size: 16px; font-weight: 700; color: #fff; background: #0d86b3; cursor: pointer; }
+        .error { background: #fdecec; color: #b03030; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; font-size: 14px; }
+        .nota { font-size: 12px; color: #7a8794; margin-top: 14px; text-align: center; }
+        .opcional { font-weight: 400; color: #7a8794; font-size: 13px; }
+        .aviso-negativa { background: #fff8db; border: 2px solid #e8c34a; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin: -6px 0 20px; }
+        .aviso-negativa p { margin: 6px 0 8px; }
+        .aviso-negativa .ejemplo { font-style: italic; margin-top: 4px; }
+        .aviso-negativa .mal { color: #d9534f; font-style: normal; font-weight: 700; margin-right: 4px; }
+        .aviso-negativa .bien { color: #1e8a4c; font-style: normal; font-weight: 700; margin-right: 4px; }
+    </style>
+</head>
+<body>
+    <div class="caja">
+        <div class="logo">
+            @if (!string.IsNullOrEmpty(Model.LogoBase64))
+            {
+                <img src="data:image/png;base64,@Model.LogoBase64" alt="@Model.Institucion">
+            }
+            else
+            {
+                <img src="~/img/logo_fimel_correo.png" alt="Fimel">
+            }
+        </div>
+        <h1>¿Cómo fue tu atención?</h1>
+        <p class="sub">Con @(string.IsNullOrEmpty(Model.NombreProfesional) ? "tu profesional" : Model.NombreProfesional)@(string.IsNullOrEmpty(Model.Institucion) ? "" : $" · {Model.Institucion}")</p>
+
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="error">@Model.Error</div>
+        }
+
+        <form method="post" action="@Url.Content($"~/Opinion/{Uri.EscapeDataString(Model.Token)}")" id="formOpinion">
+            @Html.AntiForgeryToken()
+
+            <div class="pregunta">
+                <span class="titulo">¿Cómo calificas la atención?</span>
+                <div class="estrellas">
+                    @for (int i = 5; i >= 1; i--)
+                    {
+                        <input type="radio" name="Calificacion" id="estrella@(i)" value="@i">
+                        <label for="estrella@(i)" title="@i de 5">&#9733;</label>
+                    }
+                </div>
+            </div>
+
+            <div class="aviso-negativa" id="avisoNegativa" hidden>
+                <strong>Las opiniones críticas también nos sirven, si se basan en hechos.</strong>
+                <p>Cuenta qué pasó en tu atención. No publicamos insultos, acusaciones ni juicios sobre la capacidad del profesional.</p>
+                <div class="ejemplo"><span class="mal">&#10007;</span> "Es pésima, no sabe nada."</div>
+                <div class="ejemplo"><span class="bien">&#10003;</span> "Esperé 40 minutos y la consulta duró 10; no me explicó los resultados."</div>
+            </div>
+
+            <div class="pregunta">
+                <label for="Comentario">Comentario <span class="opcional">(opcional)</span></label>
+                <textarea name="Comentario" id="Comentario" maxlength="2000"></textarea>
+            </div>
+
+            <div class="pregunta">
+                <label for="Nombre">Tu nombre</label>
+                <input type="text" name="Nombre" id="Nombre" maxlength="200" value="@Model.NombrePaciente" autocomplete="name">
+                <label class="check"><input type="checkbox" name="Anonimo" id="Anonimo" value="true"> Responder de forma anónima</label>
+            </div>
+
+            <button type="submit" class="boton">Enviar opinión</button>
+            <p class="nota" id="notaAnonimo">Tu opinión se publicará en el perfil del profesional con tu nombre de pila y la inicial de tu apellido.</p>
+        </form>
+    </div>
+
+    <script>
+        (function () {
+            var check = document.getElementById('Anonimo');
+            var nombre = document.getElementById('Nombre');
+            var nota = document.getElementById('notaAnonimo');
+            var nombreOriginal = nombre.value;
+            check.addEventListener('change', function () {
+                if (check.checked) {
+                    nombreOriginal = nombre.value;
+                    nombre.value = '';
+                    nombre.disabled = true;
+                    nota.textContent = 'Tu opinión se publicará como "Anónimo", sin tu nombre ni ningún dato que te identifique.';
+                } else {
+                    nombre.disabled = false;
+                    nombre.value = nombreOriginal;
+                    nota.textContent = 'Tu opinión se publicará en el perfil del profesional con tu nombre de pila y la inicial de tu apellido.';
+                }
+            });
+            document.querySelectorAll('input[name=Calificacion]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    document.getElementById('avisoNegativa').hidden = parseInt(r.value, 10) > 3;
+                });
+            });
+            document.getElementById('formOpinion').addEventListener('submit', function (e) {
+                if (!document.querySelector('input[name=Calificacion]:checked')) {
+                    e.preventDefault();
+                    alert('Selecciona una calificación de 1 a 5 estrellas.');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

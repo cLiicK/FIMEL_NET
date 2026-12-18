@@ -1,5 +1,6 @@
 ﻿<input type="hidden" id="hdnURL_BuscarPaciente" value='@Url.Action("BuscarPaciente", "Pacientes")' />
 <input type="hidden" id="hdnURL_GrabarConsulta" value='@Url.Action("GrabarConsulta", "Consulta")' />
+<input type="hidden" id="hdnURL_GenerarLinkOpinion" value='@Url.Action("GenerarLink", "Opiniones")' />
 <input type="hidden" id="hdnURL_ObtenerConsultasAnteriores" value='@Url.Action("ObtenerConsultasAnteriores", "Consulta")' />
 <input type="hidden" id="hdnURL_BuscarPacientePorNumDocumento" value='@Url.Action("BuscarPacientePorNumDocumento", "Pacientes")' />
 <input type="hidden" id="hdnURL_ObtenerConsultasAnterioresPorNumDocumento" value='@Url.Action("ObtenerConsultasAnterioresPorNumDocumento", "Consulta")' />
@@ -827,6 +828,7 @@
 @section scripts {
     <script src="~/js/site/Utils.js" asp-append-version="true" type="text/javascript"></script>
     <script src="~/js/site/Nueva_Consulta.js" asp-append-version="true" type="text/javascript"></script>
+    <script src="~/js/Site/Opiniones_Link.js" asp-append-version="true" type="text/javascript"></script>
     <script>
         // Manejar parámetros de la URL
         $(document).ready(function() {

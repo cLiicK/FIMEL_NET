@@ -1,0 +1,177 @@
+@model Fimel.Models.PerfilPublico
+@{
+    ViewData["Title"] = "Mi perfil público";
+    string urlBase = ViewBag.UrlBase;
+    string[] regiones = {
+        "Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso", "Metropolitana de Santiago",
+        "Libertador General Bernardo O'Higgins", "Maule", "Ñuble", "Biobío", "La Araucanía", "Los Ríos", "Los Lagos",
+        "Aysén del General Carlos Ibáñez del Campo", "Magallanes y de la Antártica Chilena"
+    };
+    bool existe = Model.Id > 0;
+}
+
+<input type="hidden" id="hdnURL_GuardarPerfil" value='@Url.Action("Guardar", "MiPerfil")' />
+<input type="hidden" id="hdnURL_SolicitarPlanCompleto" value='@Url.Action("SolicitarPlanCompleto", "MiPerfil")' />
+<input type="hidden" id="hdnURL_GenerarLinkOpinion" value='@Url.Action("GenerarLink", "Opiniones")' />
+<input type="hidden" id="hdnPrestaciones" value="@(Model.Prestaciones ?? "[]")" />
+
+<style>
+    .mp-foto { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; background: #e8eef2; }
+    .mp-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.06); margin-bottom: 16px; }
+    .mp-card h5 { color: #0d86b3; }
+    .mp-prestacion { border: 1px solid #e3e9ee; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+</style>
+
+<div id="content-wrapper" class="container-9">
+    <div class="container mt-3 mb-5">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h2 class="colorfimel-blue mb-0">Mi perfil público</h2>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-outline-secondary @(existe && Model.Publicado ? "" : "d-none")" id="btnVerPerfil" target="_blank" href="@urlBase@("p/" + Model.Slug)"><i class="fas fa-up-right-from-square me-1"></i> Ver mi perfil</a>
+                <button type="button" class="btn btn-outline-secondary" id="btnPedirOpinionGenerica"><i class="fas fa-star me-1"></i> Pedir opiniones</button>
+                <button type="button" class="btn btn-fimel" id="btnGuardarPerfil"><i class="fas fa-floppy-disk me-1"></i> Guardar</button>
+            </div>
+        </div>
+
+        @if (Model.EsGratuito)
+        {
+            <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <strong>Estás en el plan gratuito.</strong> Con la cuenta completa tienes ficha clínica, agenda en línea en tu perfil, recetas, recordatorios y más.
+                    @if (Model.FechaSolicitudPlanCompleto.HasValue)
+                    {
+                        <div class="small mt-1">Pediste la cuenta completa el @Model.FechaSolicitudPlanCompleto.Value.ToString("dd/MM/yyyy"). Te contactaremos pronto.</div>
+                    }
+                </div>
+                <button type="button" class="btn btn-primary" id="btnPlanCompleto">Quiero la cuenta completa</button>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="mp-card">
+                    <h5>Datos principales</h5>
+                    <div class="d-flex gap-4 align-items-center flex-wrap mb-3">
+                        <div class="text-center">
+                            <img id="imgFoto" class="mp-foto @(string.IsNullOrEmpty(Model.Foto) ? "d-none" : "")" src="@(string.IsNullOrEmpty(Model.Foto) ? "" : "data:image/jpeg;base64," + Model.Foto)" alt="Foto de perfil">
+                            <div id="sinFoto" class="mp-foto d-flex align-items-center justify-content-center text-muted @(string.IsNullOrEmpty(Model.Foto) ? "" : "d-none")"><i class="fas fa-user fa-2x"></i></div>
+                        </div>
+                        <div>
+                            <label class="btn btn-outline-secondary btn-sm mb-1"><i class="fas fa-camera me-1"></i> Subir foto<input type="file" id="inputFoto" accept="image/*" hidden></label>
+                            <button type="button" class="btn btn-link btn-sm text-danger @(string.IsNullOrEmpty(Model.Foto) ? "d-none" : "")" id="btnQuitarFoto">Quitar</button>
+                            <div class="form-text">Una foto tuya, de frente y con buena luz. Se ajusta automáticamente.</div>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="NombreMostrar">Nombre a mostrar *</label>
+                            <input class="form-control" id="NombreMostrar" value="@Model.NombreMostrar" maxlength="200">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Profesion">Profesión *</label>
+                            <input class="form-control" id="Profesion" value="@Model.Profesion" maxlength="100" placeholder="Ej: Matrona">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Especialidad">Especialidad</label>
+                            <input class="form-control" id="Especialidad" value="@Model.Especialidad" maxlength="200" placeholder="Ej: Ginecología y obstetricia">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Slug">Dirección de tu perfil *</label>
+                            <div class="input-group">
+                                <span class="input-group-text small">@(urlBase)p/</span>
+                                <input class="form-control" id="Slug" value="@Model.Slug" maxlength="80">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="Descripcion">Sobre mí</label>
+                            <textarea class="form-control" id="Descripcion" rows="5" maxlength="4000" placeholder="Cuéntales a tus pacientes cómo trabajas y en qué los puedes ayudar.">@Model.Descripcion</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="Formacion">Formación y experiencia</label>
+                            <textarea class="form-control" id="Formacion" rows="3" maxlength="2000" placeholder="Universidad, diplomados, años de experiencia...">@Model.Formacion</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="Temas">Temas que atiendes</label>
+                            <input class="form-control" id="Temas" value="@Model.Temas" maxlength="1000" placeholder="Separados por coma. Ej: Control prenatal, Anticoncepción, Climaterio">
+                            <div class="form-text">Ayudan a que te encuentren en el buscador.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="AtiendeA">Pacientes que atiendes</label>
+                            <input class="form-control" id="AtiendeA" value="@Model.AtiendeA" maxlength="200" placeholder="Ej: Adultos y adolescentes">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label d-block">Modalidad</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="Presencial" @(Model.Presencial ? "checked" : "")>
+                                <label class="form-check-label" for="Presencial">Presencial</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="Online" @(Model.Online ? "checked" : "")>
+                                <label class="form-check-label" for="Online">Videoconsulta</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mp-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0">Prestaciones y precios</h5>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnAgregarPrestacion"><i class="fas fa-plus me-1"></i> Agregar</button>
+                    </div>
+                    <div id="listaPrestaciones"></div>
+                    <div class="form-text">Si no quieres mostrar precio, deja los montos vacíos y aparecerá "Consultar precio".</div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="mp-card">
+                    <h5>Dónde atiendes y contacto</h5>
+                    <div class="mb-2">
+                        <label class="form-label" for="Region">Región</label>
+                        <select class="form-select" id="Region">
+                            <option value="">Selecciona</option>
+                            @foreach (var r in regiones)
+                            {
+                                <option value="@r" selected="@(r == Model.Region)">@r</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="Comuna">Comuna</label>
+                        <input class="form-control" id="Comuna" value="@Model.Comuna" maxlength="100">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="Direccion">Dirección de la consulta</label>
+                        <input class="form-control" id="Direccion" value="@Model.Direccion" maxlength="300">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="Telefono">Teléfono</label>
+                        <input class="form-control" id="Telefono" value="@Model.Telefono" maxlength="30">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="EmailContacto">Correo de contacto</label>
+                        <input class="form-control" id="EmailContacto" type="email" value="@Model.EmailContacto" maxlength="200">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="FormasPago">Formas de pago</label>
+                        <input class="form-control" id="FormasPago" value="@Model.FormasPago" maxlength="300" placeholder="Ej: Transferencia, débito, crédito">
+                    </div>
+                </div>
+
+                <div class="mp-card">
+                    <h5>Visibilidad</h5>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="Publicado" @(Model.Publicado || !existe ? "checked" : "")>
+                        <label class="form-check-label" for="Publicado">Mostrar mi perfil público y aparecer en el directorio</label>
+                    </div>
+                    <div class="form-text">Tus opiniones (estrellas y comentarios) se muestran en tu perfil. Las anónimas aparecen sin nombre.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/Site/Opiniones_Link.js" asp-append-version="true"></script>
+    <script src="~/js/Site/Mi_Perfil.js" asp-append-version="true"></script>
+}

@@ -267,14 +267,24 @@ var ModuloConsulta = (function () {
                         success: function (response, jqXHR) {
                             if (response.Codigo === 200) {
                                 closeLoading(object);
+                                const recargar = function () {
+                                    // Limpiar la URL antes de recargar
+                                    window.history.replaceState({}, document.title, window.location.pathname);
+                                    location.reload();
+                                };
+                                const puedePedirOpinion = response.Id && typeof ModuloOpinionLink !== 'undefined';
                                 Swal.fire({
                                     title: 'Datos de Consulta Guardada!',
                                     icon: 'success',
+                                    showDenyButton: !!puedePedirOpinion,
+                                    denyButtonText: '<i class="fas fa-star me-1"></i> Pedir opinión al paciente',
+                                    denyButtonColor: '#0d86b3',
+                                    allowOutsideClick: false
                                 }).then((result) => {
-                                    if (result.isConfirmed) {
-                                        // Limpiar la URL antes de recargar
-                                        window.history.replaceState({}, document.title, window.location.pathname);
-                                        location.reload();
+                                    if (result.isDenied) {
+                                        ModuloOpinionLink.Pedir({ idConsulta: response.Id }, recargar);
+                                    } else if (result.isConfirmed) {
+                                        recargar();
                                     }
                                 })
                             }

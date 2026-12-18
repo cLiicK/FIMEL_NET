@@ -52,6 +52,8 @@ namespace Fimel.Models
         public DbSet<SuscripcionUsuario> SuscripcionesUsuario { get; set; }
         public DbSet<PagoSuscripcion> PagosSuscripcion { get; set; }
         public DbSet<ConsentimientoFirma> ConsentimientosFirma { get; set; }
+        public DbSet<EncuestaAtencion> EncuestasAtencion { get; set; }
+        public DbSet<PerfilPublico> PerfilesPublicos { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Consultas>().ToTable("Consultas");
@@ -98,6 +100,14 @@ namespace Fimel.Models
                 .WithMany(c => c.TiposExamen)
                 .HasForeignKey(t => t.CategoriaExamenId);
             modelBuilder.Entity<Recordatorio>().ToTable("Recordatorios");
+            modelBuilder.Entity<EncuestaAtencion>().ToTable("EncuestasAtencion");
+            modelBuilder.Entity<EncuestaAtencion>().HasIndex(x => x.Token).IsUnique();
+            modelBuilder.Entity<EncuestaAtencion>().HasIndex(x => new { x.IdProfesional, x.FechaRespuesta });
+            modelBuilder.Entity<EncuestaAtencion>().HasIndex(x => new { x.IdInstitucion, x.FechaRespuesta });
+            modelBuilder.Entity<PerfilPublico>().ToTable("PerfilesPublicos");
+            modelBuilder.Entity<PerfilPublico>().HasIndex(x => x.Slug).IsUnique();
+            modelBuilder.Entity<PerfilPublico>().HasIndex(x => x.IdUsuario).IsUnique();
+            modelBuilder.Entity<PerfilPublico>().HasIndex(x => new { x.Publicado, x.Comuna });
 
             modelBuilder.Entity<Modulos>().ToTable("Modulos");
 
