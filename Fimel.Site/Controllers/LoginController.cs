@@ -24,11 +24,25 @@ namespace Fimel.Site.Controllers
         }
 
         [Fimel.Site.Filters.PermitirSinSesion]
-        public ActionResult Login(string? returnUrl = null, bool sesionExpirada = false)
+        public IActionResult CerrarSesion()
         {
             HttpContext.Session.Remove("UsuarioConectado");
+            HttpContext.Session.Remove("InstitucionSesion");
+            return RedirectToAction("Login", "Login");
+        }
+
+        [Fimel.Site.Filters.PermitirSinSesion]
+        public ActionResult Login(string? returnUrl = null, bool sesionExpirada = false)
+        {
+            bool urlLocal = !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl);
+
+            // Con sesión activa no se muestra el login ni se borra la sesión: antes, abrir "Iniciar sesión"
+            // (landing, perfil público) en otra pestaña cerraba la sesión de todas. Para salir está CerrarSesion.
+            if (new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado")) != null)
+                return urlLocal ? LocalRedirect(returnUrl!) : RedirectToAction("Inicio", "Login");
+
             // Solo URLs del propio sitio (evita redirecciones abiertas a otros dominios)
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            if (urlLocal)
                 ViewBag.ReturnUrl = returnUrl;
             if (sesionExpirada)
                 ViewBag.MensajeError = Fimel.Site.Filters.SesionRequeridaFilter.MensajeSesionCaducada;
