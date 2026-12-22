@@ -136,6 +136,8 @@ namespace Fimel.Utils
         {
             string usuario = config["SMTP_Config:Usuario"];
             if (string.IsNullOrWhiteSpace(usuario)) usuario = config["SMTP_Config:Correo"];
+            if (string.IsNullOrWhiteSpace(config["SMTP_Config:Contrasena"]))
+                Logger.Log("SMTP_Config:Contrasena está vacía: falta en appsettings.Secrets.json del Site. El servidor rechazará el envío ('Relay is not allowed').");
 
             return new SmtpClient(config["SMTP_Config:Domain"], Convert.ToInt32(config["SMTP_Config:Port"]))
             {
