@@ -1,0 +1,110 @@
+# Publica Fimel.Api y/o Fimel.Site en SmarterASP.NET (Web Deploy) desde GitHub,
+# usando los mismos perfiles de publicación que Visual Studio
+# (Properties/PublishProfiles/*.pubxml).
+#
+# Se ejecuta solo a mano: GitHub > Actions > "Publicar en SmarterASP" > Run workflow.
+#
+# Secreto requerido (Settings > Secrets and variables > Actions):
+#   SMARTERASP_DEPLOY_PASSWORD  contraseña del usuario de Web Deploy (iquintana-001),
+#                               la misma que se escribe al publicar desde Visual Studio.
+#
+# Notas:
+# - Los perfiles tienen SkipExtraFilesOnServer=true: los archivos que existen solo en el
+#   servidor (appsettings.Secrets.json, Logs, etc.) NO se borran.
+# - Este workflow NO aplica migraciones de BD. Producción requiere respaldo y los scripts
+#   de deploy/ ejecutados antes de publicar.
+name: Publicar en SmarterASP
+
+on:
+  workflow_dispatch:
+    inputs:
+      rama:
+        description: "Rama, tag o commit a publicar"
+        required: true
+        default: master
+      entorno:
+        description: "Entorno de destino"
+        required: true
+        type: choice
+        options:
+          - testing
+          - produccion
+      componentes:
+        description: "Qué publicar"
+        required: true
+        type: choice
+        default: ambos
+        options:
+          - ambos
+          - api
+          - site
+      confirmar_produccion:
+        description: "Solo para producción: escribir PRODUCCION para confirmar"
+        required: false
+        default: ""
+
+concurrency:
+  group: publicar-${{ inputs.entorno }}
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    environment: ${{ inputs.entorno }}
+    env:
+      DEPLOY_PASSWORD: ${{ secrets.SMARTERASP_DEPLOY_PASSWORD }}
+      PERFIL_API: ${{ inputs.entorno == 'produccion' && 'API Prod' || 'API Testing' }}
+      PERFIL_SITE: ${{ inputs.entorno == 'produccion' && 'Site Produccion' || 'Site Testing' }}
+    steps:
+      - name: Validar parámetros
+        shell: pwsh
+        env:
+          ENTORNO: ${{ inputs.entorno }}
+          CONFIRMACION: ${{ inputs.confirmar_produccion }}
+        run: |
+          if ($env:ENTORNO -eq "produccion" -and $env:CONFIRMACION -ne "PRODUCCION") {
+            Write-Error "Para publicar en producción escribe PRODUCCION en 'confirmar_produccion'."
+            exit 1
+          }
+          if ([string]::IsNullOrEmpty($env:DEPLOY_PASSWORD)) {
+            Write-Error "Falta el secreto SMARTERASP_DEPLOY_PASSWORD (Settings > Secrets and variables > Actions)."
+            exit 1
+          }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.rama }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Mostrar commit a publicar
+        shell: pwsh
+        run: git log -1 --format="%H %an %ad %s" --date=iso
+
+      - name: Publicar Fimel.Api (${{ env.PERFIL_API }})
+        if: inputs.componentes == 'ambos' || inputs.componentes == 'api'
+        shell: pwsh
+        run: |
+          msbuild Fimel.Api/Fimel.Api.csproj /restore /nologo /verbosity:minimal `
+            /p:Configuration=Release `
+            /p:DeployOnBuild=true `
+            "/p:PublishProfile=$env:PERFIL_API" `
+            "/p:Password=$env:DEPLOY_PASSWORD" `
+            /p:AllowUntrustedCertificate=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publicar Fimel.Site (${{ env.PERFIL_SITE }})
+        if: inputs.componentes == 'ambos' || inputs.componentes == 'site'
+        shell: pwsh
+        run: |
+          msbuild Fimel.Site/Fimel.Site.csproj /restore /nologo /verbosity:minimal `
+            /p:Configuration=Release `
+            /p:DeployOnBuild=true `
+            "/p:PublishProfile=$env:PERFIL_SITE" `
+            "/p:Password=$env:DEPLOY_PASSWORD" `
+            /p:AllowUntrustedCertificate=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
