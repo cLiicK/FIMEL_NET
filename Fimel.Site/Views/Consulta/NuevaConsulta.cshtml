@@ -486,15 +486,24 @@
                                                                 <label class="form-label small mb-1 text-muted">Tipo de consentimiento</label>
                                                                 <select class="form-select form-select-sm" id="comboTipoConsentimiento" onchange="ModuloConsulta.CambiarTipoConsentimiento()">
                                                                     <option value="" data-placeholder="Ej: T de Cobre, Mirena">Seleccione...</option>
-                                                                    @foreach (var tipoConsentimiento in Fimel.Site.Services.ConsentimientosInformados.Tipos)
+                                                                    @foreach (var grupoConsentimiento in Fimel.Site.Services.ConsentimientosInformados.Tipos.GroupBy(t => t.Grupo))
                                                                     {
-                                                                        <option value="@tipoConsentimiento.Codigo" data-placeholder="@tipoConsentimiento.PlaceholderDispositivo">@tipoConsentimiento.Nombre</option>
+                                                                        <optgroup label="@grupoConsentimiento.Key">
+                                                                            @foreach (var tipoConsentimiento in grupoConsentimiento)
+                                                                            {
+                                                                                <option value="@tipoConsentimiento.Codigo" data-placeholder="@tipoConsentimiento.PlaceholderDispositivo" data-etiqueta="@tipoConsentimiento.EtiquetaDispositivo" data-etiqueta-opciones="@tipoConsentimiento.EtiquetaOpciones" data-opciones="@string.Join("|", tipoConsentimiento.Opciones)">@tipoConsentimiento.Nombre</option>
+                                                                            }
+                                                                        </optgroup>
                                                                     }
                                                                 </select>
                                                             </div>
-                                                            <div class="col-md-6">
-                                                                <label class="form-label small mb-1 text-muted">Dispositivo / marca</label>
+                                                            <div class="col-md-6" id="divDispositivoConsentimiento">
+                                                                <label class="form-label small mb-1 text-muted" id="lblDispositivoConsentimiento">Dispositivo / marca</label>
                                                                 <input type="text" class="form-control form-control-sm" id="inputDispositivoConsentimiento" placeholder="Ej: T de Cobre, Mirena" maxlength="60">
+                                                            </div>
+                                                            <div class="col-md-12" id="divOpcionesConsentimiento" style="display:none;">
+                                                                <label class="form-label small mb-1 text-muted" id="lblOpcionesConsentimiento"></label>
+                                                                <div id="listaOpcionesConsentimiento"></div>
                                                             </div>
                                                             <div class="col-md-12">
                                                                 <label class="form-label small mb-1 text-muted">Observaciones (opcional)</label>
