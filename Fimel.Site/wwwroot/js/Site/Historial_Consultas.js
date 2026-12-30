@@ -680,62 +680,87 @@ function RenderizarRecetaDetalle() {
     $('#divBotonesReceta').show();
 }
 
+// Datos comunes para imprimir receta / orden de exámenes desde Detalle Consulta.
+// Usan las mismas plantillas que Nueva Consulta (wwwroot/mails/receta-medica.html y orden-examenes.html).
+function DatosImpresionDetalle() {
+    var fecha = $('#hdnFechaConsulta').val() || '';
+    var logoBase64 = $('#hdnLogoInstitucion').val();
+    var firmaBase64 = $('#hdnFirmaProfesional').val();
+    return {
+        logoUrl: logoBase64 ? 'data:image/png;base64,' + logoBase64 : (window.location.origin + '/img/logo_fimel_correo.png'),
+        institucion: $('#hdnNombreInstitucion').val() || 'FIMEL',
+        titulo: $('#hdnTituloProfesional').val() || 'Matrón/a',
+        doctor: $('#hdnNombreDoctor').val() || '',
+        fecha: fecha.replace(/-/g, '/'),
+        hora: $('#hdnHoraConsulta').val() || '',
+        paciente: $('#hdnNombrePaciente').val() || '',
+        rutDoc: $('#hdnRutPaciente').val() || '',
+        edad: $('#hdnEdadPaciente').val() || '',
+        firmaImg: firmaBase64 ? '<img class="firma-img" src="data:image/png;base64,' + firmaBase64 + '" alt="Firma">' : '',
+        rutProfesional: $('#hdnRutProfesional').val() || ''
+    };
+}
+
+function AbrirPlantillaImpresionDetalle(plantilla, reemplazos) {
+    var d = DatosImpresionDetalle();
+    // Se abre la ventana antes del fetch para que el navegador no la bloquee como popup
+    var w = window.open('', '_blank', 'width=800,height=600');
+    fetch('/mails/' + plantilla + '?v=' + Date.now())
+        .then(function (r) { return r.text(); })
+        .then(function (template) {
+            var html = template
+                .replace(/\{\{logo_url\}\}/g, d.logoUrl)
+                .replace(/\{\{institucion\}\}/g, d.institucion)
+                .replace(/\{\{titulo\}\}/g, d.titulo)
+                .replace(/\{\{doctor\}\}/g, d.doctor)
+                .replace(/\{\{fecha\}\}/g, d.fecha)
+                .replace(/\{\{hora\}\}/g, d.hora)
+                .replace(/\{\{paciente\}\}/g, d.paciente)
+                .replace(/\{\{rut_doc\}\}/g, d.rutDoc)
+                .replace(/\{\{edad\}\}/g, d.edad)
+                .replace(/\{\{firma_img\}\}/g, d.firmaImg)
+                .replace(/\{\{rut_profesional\}\}/g, d.rutProfesional);
+            Object.keys(reemplazos).forEach(function (k) {
+                html = html.split('{{' + k + '}}').join(reemplazos[k]);
+            });
+            if (!w) return;
+            w.document.write(html);
+            w.document.close();
+        })
+        .catch(function () { if (w) w.close(); Swal.fire('Error', 'No se pudo cargar la plantilla de impresión.', 'error'); });
+}
+
 function ImprimirRecetaDetalle() {
     var raw = $('#hdnRecetaJson').val();
     var medicamentos = [];
     try { medicamentos = JSON.parse(raw); } catch (e) { }
     if (!Array.isArray(medicamentos) || medicamentos.length === 0) return;
 
-    var nombreDoctor      = $('#hdnNombreDoctor').val() || '';
-    var nombreInstitucion = $('#hdnNombreInstitucion').val() || 'FIMEL';
-    var nombrePaciente    = $('#hdnNombrePaciente').val() || '';
-    var rutPaciente       = $('#hdnRutPaciente').val() || '';
-    var edadPaciente      = $('#hdnEdadPaciente').val() || '';
-    var fechaConsulta     = $('#hdnFechaConsulta').val() || '';
+    var diagnostico = ($('#inputDiagnostico').val() || '').trim();
+    var diagnosticoSectionHtml = diagnostico
+        ? '<div class="section">' +
+            '<div class="section-label">Diagnóstico</div>' +
+            '<div class="diagnostico-text">' + escapeHtml(diagnostico) + '</div>' +
+          '</div>'
+        : '';
 
     var medicamentosHtml = medicamentos.map(function (m, i) {
-        return '<tr>' +
-            '<td style="padding:6px 10px;border-bottom:1px solid #eee;">' + (i + 1) + '</td>' +
-            '<td style="padding:6px 10px;border-bottom:1px solid #eee;"><strong>' + (m.medicamento || '') + '</strong></td>' +
-            '<td style="padding:6px 10px;border-bottom:1px solid #eee;">' + (m.dosis || '') + '</td>' +
-            '<td style="padding:6px 10px;border-bottom:1px solid #eee;">' + (m.posologia || '') + '</td>' +
-            '</tr>';
+        var detalle = [];
+        if (m.dosis) detalle.push(m.dosis);
+        if (m.posologia) detalle.push(m.posologia);
+        return '<li class="med-item">' +
+            '<div class="med-bullet">' + (i + 1) + '</div>' +
+            '<div class="med-body">' +
+                '<div class="med-nombre">' + (m.medicamento || '') + '</div>' +
+                (detalle.length ? '<div class="med-detalle">' + detalle.join(' &nbsp;·&nbsp; ') + '</div>' : '') +
+            '</div>' +
+        '</li>';
     }).join('');
 
-    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receta Medica</title>' +
-        '<style>' +
-        'body{font-family:Arial,sans-serif;margin:40px;color:#333;}' +
-        'h2{color:#0E96CC;border-bottom:3px solid #0E96CC;padding-bottom:10px;margin-bottom:20px;}' +
-        '.meta{width:100%;border-collapse:collapse;margin-bottom:20px;}' +
-        '.meta td{padding:4px 0;vertical-align:top;}' +
-        'table.meds{width:100%;border-collapse:collapse;}' +
-        'table.meds th{background:#0E96CC;color:#fff;padding:8px 10px;text-align:left;}' +
-        '.footer{margin-top:80px;text-align:right;border-top:1px solid #ccc;padding-top:15px;}' +
-        '</style></head><body>' +
-        '<h2>' + nombreInstitucion + ' &mdash; Receta M&eacute;dica</h2>' +
-        '<table class="meta"><tr>' +
-        '<td><strong>M&eacute;dico:</strong> ' + nombreDoctor + '</td>' +
-        '<td style="text-align:right;"><strong>Fecha:</strong> ' + fechaConsulta + '</td>' +
-        '</tr><tr>' +
-        '<td><strong>Paciente:</strong> ' + nombrePaciente + '</td>' +
-        '<td style="text-align:right;"><strong>RUT/Doc:</strong> ' + rutPaciente + '</td>' +
-        '</tr><tr>' +
-        '<td><strong>Edad:</strong> ' + edadPaciente + ' a&ntilde;os</td>' +
-        '<td></td></tr></table>' +
-        '<table class="meds"><thead><tr>' +
-        '<th style="width:30px;">#</th><th>Medicamento</th><th>Dosis</th><th>Posolog&iacute;a</th>' +
-        '</tr></thead><tbody>' + medicamentosHtml + '</tbody></table>' +
-        '<div class="footer">' +
-        '<p style="font-weight:bold;margin:0;">' + nombreDoctor + '</p>' +
-        '<p style="color:#888;font-size:0.85rem;margin:4px 0 0;">' + nombreInstitucion + '</p>' +
-        '</div>' +
-        '</body></html>';
-
-    var w = window.open('', '_blank', 'width=800,height=600');
-    w.document.write(html);
-    w.document.close();
-    w.onafterprint = function () { w.close(); };
-    setTimeout(function () { w.focus(); w.print(); }, 300);
+    AbrirPlantillaImpresionDetalle('receta-medica.html', {
+        diagnostico_section: diagnosticoSectionHtml,
+        medicamentos: medicamentosHtml
+    });
 }
 
 function RenderizarOrdenExamenesDetalle(soloLectura) {
@@ -796,53 +821,15 @@ function EliminarExamenOrdenDetalle(index) {
 function ImprimirOrdenExamenesDetalle() {
     if (ordenExamenesDetalle.length === 0) return;
 
-    var nombreDoctor      = $('#hdnNombreDoctor').val() || '';
-    var nombreInstitucion = $('#hdnNombreInstitucion').val() || 'FIMEL';
-    var nombrePaciente    = $('#hdnNombrePaciente').val() || '';
-    var rutPaciente       = $('#hdnRutPaciente').val() || '';
-    var edadPaciente      = $('#hdnEdadPaciente').val() || '';
-    var fechaConsulta     = $('#hdnFechaConsulta').val() || '';
-
     var examenesHtml = ordenExamenesDetalle.map(function (e, i) {
-        return '<tr>' +
-            '<td style="padding:6px 10px;border-bottom:1px solid #eee;">' + (i + 1) + '</td>' +
-            '<td style="padding:6px 10px;border-bottom:1px solid #eee;"><strong>' + (e.examen || '') + '</strong></td>' +
-            '<td style="padding:6px 10px;border-bottom:1px solid #eee;">' + (e.indicaciones || '') + '</td>' +
-            '</tr>';
+        return '<li class="exam-item">' +
+            '<div class="exam-bullet">' + (i + 1) + '</div>' +
+            '<div class="exam-body">' +
+            '<div class="exam-nombre">' + (e.examen || '') + '</div>' +
+            (e.indicaciones ? '<div class="exam-detalle">' + e.indicaciones + '</div>' : '') +
+            '</div>' +
+            '</li>';
     }).join('');
 
-    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Orden de Exámenes</title>' +
-        '<style>' +
-        'body{font-family:Arial,sans-serif;margin:40px;color:#333;}' +
-        'h2{color:#0E96CC;border-bottom:3px solid #0E96CC;padding-bottom:10px;margin-bottom:20px;}' +
-        '.meta{width:100%;border-collapse:collapse;margin-bottom:20px;}' +
-        '.meta td{padding:4px 0;vertical-align:top;}' +
-        'table.exams{width:100%;border-collapse:collapse;}' +
-        'table.exams th{background:#0E96CC;color:#fff;padding:8px 10px;text-align:left;}' +
-        '.footer{margin-top:80px;text-align:right;border-top:1px solid #ccc;padding-top:15px;}' +
-        '</style></head><body>' +
-        '<h2>' + nombreInstitucion + ' &mdash; Orden de Ex&aacute;menes</h2>' +
-        '<table class="meta"><tr>' +
-        '<td><strong>M&eacute;dico:</strong> ' + nombreDoctor + '</td>' +
-        '<td style="text-align:right;"><strong>Fecha:</strong> ' + fechaConsulta + '</td>' +
-        '</tr><tr>' +
-        '<td><strong>Paciente:</strong> ' + nombrePaciente + '</td>' +
-        '<td style="text-align:right;"><strong>RUT/Doc:</strong> ' + rutPaciente + '</td>' +
-        '</tr><tr>' +
-        '<td><strong>Edad:</strong> ' + edadPaciente + ' a&ntilde;os</td>' +
-        '<td></td></tr></table>' +
-        '<table class="exams"><thead><tr>' +
-        '<th style="width:30px;">#</th><th>Ex&aacute;men</th><th>Indicaciones</th>' +
-        '</tr></thead><tbody>' + examenesHtml + '</tbody></table>' +
-        '<div class="footer">' +
-        '<p style="font-weight:bold;margin:0;">' + nombreDoctor + '</p>' +
-        '<p style="color:#888;font-size:0.85rem;margin:4px 0 0;">' + nombreInstitucion + '</p>' +
-        '</div>' +
-        '</body></html>';
-
-    var w = window.open('', '_blank', 'width=800,height=600');
-    w.document.write(html);
-    w.document.close();
-    w.onafterprint = function () { w.close(); };
-    setTimeout(function () { w.focus(); w.print(); }, 300);
+    AbrirPlantillaImpresionDetalle('orden-examenes.html', { examenes: examenesHtml });
 }

@@ -11,6 +11,7 @@ namespace Fimel.Site.Controllers
     /// El token es aleatorio por cita; el link de Daily (con el token de invitado) nunca sale en el correo,
     /// solo se embebe aquí dentro de la ventana horaria de la sala.
     /// </summary>
+    [Fimel.Site.Filters.PermitirSinSesion]
     public class VideoconsultaController : Controller
     {
         private readonly APIClient _api;

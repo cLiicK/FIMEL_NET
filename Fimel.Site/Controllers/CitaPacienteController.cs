@@ -11,6 +11,7 @@ namespace Fimel.Site.Controllers
     /// del correo de recordatorio. El GET solo muestra la cita y un botón; el cambio se hace en el POST, para que los
     /// antivirus de correo que abren los links por adelantado no confirmen ni anulen citas solos.
     /// </summary>
+    [Fimel.Site.Filters.PermitirSinSesion]
     public class CitaPacienteController : Controller
     {
         private static readonly CultureInfo Cultura = new("es-ES");

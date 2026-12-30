@@ -52,6 +52,7 @@ namespace Fimel.Site.Controllers
         }
 
         // Página pública del celular — sin verificación de sesión
+        [Fimel.Site.Filters.PermitirSinSesion]
         public ActionResult Dictado(string token)
         {
             ViewBag.Token = token;
@@ -89,6 +90,7 @@ namespace Fimel.Site.Controllers
 
         // Llamado desde el celular (sin sesión)
         [HttpPost]
+        [Fimel.Site.Filters.PermitirSinSesion]
         public ActionResult _RecibirTextoDictado(string token, string texto)
         {
             try

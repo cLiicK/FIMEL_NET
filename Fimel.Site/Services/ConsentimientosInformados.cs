@@ -7,7 +7,7 @@ using Fimel.Models;
 namespace Fimel.Site.Services
 {
     /// <summary>
-    /// Textos y armado HTML de los consentimientos informados (DIU/SIU e implante subdérmico).
+    /// Textos y armado HTML de los consentimientos informados (DIU/SIU, implante subdérmico y procedimientos estéticos).
     /// Es la única fuente de los textos: se usa para imprimir, para la página de firma con QR
     /// y para ver un consentimiento ya firmado.
     /// </summary>
@@ -20,14 +20,35 @@ namespace Fimel.Site.Services
             public static implicit operator Item(string texto) => new() { Texto = texto };
         }
 
+        /// <summary>Sección numerada de los consentimientos estéticos: párrafos, viñetas y párrafos de cierre.</summary>
+        public class Seccion
+        {
+            public string Titulo { get; init; } = "";
+            public string[] Parrafos { get; init; } = Array.Empty<string>();
+            public string[] Vinetas { get; init; } = Array.Empty<string>();
+            public string[] ParrafosFinales { get; init; } = Array.Empty<string>();
+        }
+
         public class Tipo
         {
             public string Codigo { get; init; } = "";
+            /// <summary>Grupo del combo en Nueva Consulta.</summary>
+            public string Grupo { get; init; } = "Anticoncepción";
             public string Nombre { get; init; } = "";
             public string Titulo { get; init; } = "";
             public string Rol { get; init; } = "";
             public string PlaceholderDispositivo { get; init; } = "";
+            /// <summary>Etiqueta del campo de texto libre en Nueva Consulta (y en el documento si hay secciones). Vacío = no se pide.</summary>
+            public string EtiquetaDispositivo { get; init; } = "Dispositivo / marca";
             public bool Observaciones { get; init; }
+            /// <summary>Subtítulo bajo el título (opcional).</summary>
+            public string Subtitulo { get; init; } = "";
+            /// <summary>Casillas a marcar (p.ej. tratamiento a realizar). Las no marcadas se imprimen vacías.</summary>
+            public string[] Opciones { get; init; } = Array.Empty<string>();
+            public string EtiquetaOpciones { get; init; } = "";
+            /// <summary>Formato estético: identificación + secciones numeradas (en vez de "Yo ... declaro:" + puntos).</summary>
+            public Seccion[] Secciones { get; init; } = Array.Empty<Seccion>();
+            public string EtiquetaFirmaPaciente { get; init; } = "Firma Usuaria/o/e";
             /// <summary>Orden de las firmas: profesional, usuaria, representante.</summary>
             public string[] Firmas { get; init; } = Array.Empty<string>();
             public Item[] Items { get; init; } = Array.Empty<Item>();
@@ -43,7 +64,13 @@ namespace Fimel.Site.Services
             public string? Profesional { get; set; }
             public string? Dispositivo { get; set; }
             public string? Observaciones { get; set; }
+            /// <summary>Opciones marcadas (de Tipo.Opciones).</summary>
+            public string[] Opciones { get; set; } = Array.Empty<string>();
         }
+
+        private const string RetirarConsentimiento = "Comprendo que puedo retirar mi consentimiento antes de iniciar el procedimiento.";
+        private const string RecibiInformacion = "Declaro haber recibido información clara y suficiente sobre el procedimiento, su finalidad, beneficios esperados, limitaciones, riesgos y posibles complicaciones. Confirmo que he podido realizar todas las preguntas necesarias y que estas han sido respondidas satisfactoriamente.";
+        private static readonly string[] FirmasEsteticas = { "usuaria", "profesional" };
 
         private const string Ley20584 = "Además, acorde a la Ley Nacional 20.584, autorizo la creación de una base de datos a partir " +
             "de información de mi historia clínica, consejería y el examen con fines académicos y de " +
@@ -151,6 +178,241 @@ namespace Fimel.Site.Services
                     "Declaro que toda la información entregada al profesional es completa y fidedigna.",
                     Ley20584
                 }
+            },
+            new()
+            {
+                Codigo = "Fibroblast",
+                Grupo = "Estética",
+                Nombre = "Fibroblast (Plasmapen)",
+                Titulo = "Consentimiento Informado Procedimiento Estético de Fibroblast",
+                EtiquetaDispositivo = "",
+                Firmas = FirmasEsteticas,
+                EtiquetaFirmaPaciente = "Firma Paciente",
+                Secciones = new Seccion[]
+                {
+                    new()
+                    {
+                        Titulo = "Descripción del procedimiento",
+                        Parrafos = new[]
+                        {
+                            "El Fibroblast es un procedimiento estético no quirúrgico que utiliza un dispositivo de tecnología Plasmapen, el cual genera un arco de plasma mediante energía eléctrica, produciendo microlesiones térmicas superficiales y controladas en la piel. Su finalidad es estimular los procesos naturales de reparación cutánea y favorecer la retracción de la piel, buscando mejorar su firmeza y apariencia.",
+                            "El tratamiento puede utilizarse en zonas específicas, como párpados, contorno de ojos, rostro y otras áreas corporales, según evaluación previa y pertinencia del procedimiento."
+                        }
+                    },
+                    new()
+                    {
+                        Titulo = "Alcance y resultados esperados",
+                        Parrafos = new[]
+                        {
+                            "Declaro comprender que el procedimiento tiene una finalidad exclusivamente estética y que sus resultados son variables, dependiendo de las características individuales de la piel, edad, zona tratada y respuesta de cicatrización.",
+                            "Se me ha informado que pueden requerirse varias sesiones y que los resultados no son inmediatos ni garantizados. Asimismo, comprendo que este procedimiento no reemplaza una cirugía ni garantiza resultados equivalentes a una intervención quirúrgica."
+                        }
+                    },
+                    new()
+                    {
+                        Titulo = "Riesgos y posibles complicaciones",
+                        Parrafos = new[] { "Se me ha informado que pueden presentarse efectos secundarios y complicaciones, entre ellos:" },
+                        Vinetas = new[]
+                        {
+                            "Enrojecimiento, inflamación, ardor y sensibilidad en la zona tratada.",
+                            "Formación de pequeñas costras y puntos de tratamiento.",
+                            "Edema, especialmente en la región periocular, que puede persistir varios días.",
+                            "Cambios temporales o permanentes en la pigmentación (hiperpigmentación o hipopigmentación).",
+                            "Quemaduras o infección local.",
+                            "Cicatrices, alteraciones de textura o irregularidades en la piel.",
+                            "Cicatrización prolongada o resultados estéticos insatisfactorios."
+                        },
+                        ParrafosFinales = new[] { "Comprendo que el incumplimiento de los cuidados posteriores, especialmente la exposición solar, puede aumentar el riesgo de complicaciones y alteraciones pigmentarias." }
+                    },
+                    new()
+                    {
+                        Titulo = "Declaración y autorización",
+                        Parrafos = new[]
+                        {
+                            RecibiInformacion,
+                            "Declaro haber informado de manera veraz mis antecedentes de salud, alergias, medicamentos y condiciones médicas relevantes. Asimismo, me comprometo a cumplir las indicaciones y cuidados posteriores entregados por el profesional.",
+                            RetirarConsentimiento,
+                            "Por medio de este documento, autorizo voluntariamente la realización del procedimiento estético Fibroblast con Plasmapen, comprendiendo y aceptando las condiciones anteriormente señaladas."
+                        }
+                    }
+                }
+            },
+            new()
+            {
+                Codigo = "LesionesPlasmapen",
+                Grupo = "Estética",
+                Nombre = "Extracción de lesiones cutáneas (Plasmapen)",
+                Titulo = "Consentimiento Informado Procedimiento Estético de Extracción de Lesiones Cutáneas",
+                EtiquetaDispositivo = "",
+                Firmas = FirmasEsteticas,
+                EtiquetaFirmaPaciente = "Firma Paciente",
+                Secciones = new Seccion[]
+                {
+                    new()
+                    {
+                        Titulo = "Descripción del procedimiento",
+                        Parrafos = new[] { "El procedimiento consiste en la aplicación de tecnología Plasmapen, dispositivo que genera un arco de plasma mediante energía eléctrica, produciendo una acción térmica superficial y controlada sobre la piel. Se utiliza con finalidad estética para tratar lesiones cutáneas como lunares, verrugas y acrocordones, buscando su eliminación o reducción." }
+                    },
+                    new()
+                    {
+                        Titulo = "Finalidad y alcance del tratamiento",
+                        Parrafos = new[]
+                        {
+                            "Declaro estar en conocimiento de que este procedimiento se realiza exclusivamente por motivos estéticos y no con fines diagnósticos o terapéuticos.",
+                            "Se deja expresa constancia de que NO se realiza biopsia ni estudio histopatológico de las lesiones tratadas. Por lo tanto, no se obtiene una muestra para determinar su naturaleza o descartar patologías cutáneas.",
+                            "Comprendo que el procedimiento no garantiza la eliminación completa ni que la lesión no vuelva a aparecer."
+                        }
+                    },
+                    new()
+                    {
+                        Titulo = "Riesgos y posibles complicaciones",
+                        Parrafos = new[] { "Se me ha informado que, como todo procedimiento que involucra la piel, pueden presentarse efectos secundarios o complicaciones, entre ellos:" },
+                        Vinetas = new[]
+                        {
+                            "Dolor, ardor, enrojecimiento e inflamación local.",
+                            "Formación de pequeñas costras o sensibilidad en la zona tratada.",
+                            "Sangrado leve o infección local.",
+                            "Cambios en la pigmentación de la piel (manchas oscuras o claras).",
+                            "Cicatrices o alteraciones en la textura cutánea.",
+                            "Cicatrización prolongada, eliminación incompleta o reaparición de la lesión."
+                        },
+                        ParrafosFinales = new[] { "Comprendo que la evolución y los resultados dependen de factores individuales y del cumplimiento de los cuidados posteriores." }
+                    },
+                    new()
+                    {
+                        Titulo = "Declaración y autorización",
+                        Parrafos = new[]
+                        {
+                            "Declaro haber recibido información clara y suficiente sobre el procedimiento, su finalidad exclusivamente estética, sus riesgos, posibles complicaciones y limitaciones. Confirmo que he podido realizar todas las preguntas necesarias y que estas han sido respondidas satisfactoriamente.",
+                            "Declaro que la información entregada sobre mis antecedentes de salud, alergias y medicamentos es veraz. " + RetirarConsentimiento,
+                            "Por medio de este documento, autorizo voluntariamente la realización del procedimiento estético descrito, comprendiendo y aceptando las condiciones anteriormente señaladas."
+                        }
+                    }
+                }
+            },
+            new()
+            {
+                Codigo = "PRP",
+                Grupo = "Estética",
+                Nombre = "Plasma rico en plaquetas (PRP)",
+                Titulo = "Consentimiento Informado Procedimiento Estético de Plasma Rico en Plaquetas (PRP)",
+                EtiquetaDispositivo = "",
+                Firmas = FirmasEsteticas,
+                EtiquetaFirmaPaciente = "Firma Paciente",
+                Secciones = new Seccion[]
+                {
+                    new()
+                    {
+                        Titulo = "Descripción del procedimiento",
+                        Parrafos = new[]
+                        {
+                            "El Plasma Rico en Plaquetas (PRP) es un procedimiento que consiste en la extracción de una muestra de sangre del propio paciente, la cual es procesada mediante centrifugación para obtener una fracción plasmática con una concentración de plaquetas superior a la habitual.",
+                            "Posteriormente, el preparado obtenido se aplica en la zona a tratar mediante la técnica indicada por el profesional, con el objetivo de aprovechar los factores de crecimiento presentes en las plaquetas y favorecer los procesos naturales de reparación y regeneración de los tejidos."
+                        }
+                    },
+                    new()
+                    {
+                        Titulo = "Finalidad y resultados esperados",
+                        Parrafos = new[]
+                        {
+                            "Declaro comprender que el procedimiento tiene una finalidad estética y que sus resultados pueden variar según las características individuales, condiciones de salud y respuesta biológica de cada paciente.",
+                            "Se me ha informado que los resultados no son inmediatos ni están garantizados, pudiendo requerirse más de una sesión para obtener los efectos esperados. Comprendo que el PRP no reemplaza tratamientos médicos ni garantiza resultados específicos."
+                        }
+                    },
+                    new()
+                    {
+                        Titulo = "Riesgos y posibles complicaciones",
+                        Parrafos = new[] { "Se me ha informado que, aunque se utiliza sangre del propio paciente, el procedimiento no está exento de riesgos. Entre las posibles complicaciones se encuentran:" },
+                        Vinetas = new[]
+                        {
+                            "Dolor, sensibilidad, ardor o molestias en la zona de aplicación.",
+                            "Enrojecimiento, inflamación y edema transitorio.",
+                            "Hematomas o pequeños sangrados en los sitios de punción.",
+                            "Infección local.",
+                            "Reacciones inflamatorias o sensibilidad prolongada.",
+                            "Lesión de pequeños vasos sanguíneos o estructuras cercanas, dependiendo de la zona y técnica de aplicación.",
+                            "Mareos, náuseas o desmayo asociado a la extracción de sangre.",
+                            "Resultados estéticos variables o ausencia del efecto esperado."
+                        }
+                    },
+                    new()
+                    {
+                        Titulo = "Declaración y autorización",
+                        Parrafos = new[]
+                        {
+                            RecibiInformacion,
+                            "Declaro haber informado de manera veraz mis antecedentes de salud, enfermedades, alergias, medicamentos y tratamientos actuales, especialmente aquellos que puedan afectar la coagulación o la extracción de sangre.",
+                            RetirarConsentimiento,
+                            "Por medio de este documento, autorizo voluntariamente la extracción de sangre, su procesamiento y la posterior aplicación del Plasma Rico en Plaquetas (PRP), comprendiendo y aceptando las condiciones anteriormente señaladas."
+                        }
+                    }
+                }
+            },
+            new()
+            {
+                Codigo = "Bioestimulacion",
+                Grupo = "Estética",
+                Nombre = "Bioestimulación (Pink Glow, ADN de salmón, exosomas)",
+                Titulo = "Consentimiento Informado Procedimientos Estéticos de Bioestimulación y Regeneración Cutánea",
+                Subtitulo = "Pink Glow · ADN de Salmón · Exosomas",
+                EtiquetaOpciones = "Tratamiento a realizar",
+                Opciones = new[] { "Pink Glow", "ADN de Salmón (PDRN / Polinucleótidos)", "Exosomas" },
+                EtiquetaDispositivo = "Zona de aplicación",
+                PlaceholderDispositivo = "Ej: rostro, cuello, escote",
+                Firmas = FirmasEsteticas,
+                EtiquetaFirmaPaciente = "Firma Paciente",
+                Secciones = new Seccion[]
+                {
+                    new()
+                    {
+                        Titulo = "Descripción del procedimiento",
+                        Parrafos = new[] { "El procedimiento consiste en la aplicación de productos utilizados en tratamientos estéticos destinados a mejorar la apariencia, calidad, hidratación y textura de la piel." },
+                        Vinetas = new[]
+                        {
+                            "Pink Glow: Tratamiento estético mediante la aplicación de activos destinados a favorecer la luminosidad, hidratación y apariencia uniforme de la piel.",
+                            "ADN de Salmón (PDRN / Polinucleótidos): Producto que contiene derivados de polinucleótidos utilizados en tratamientos de bioestimulación y reparación cutánea.",
+                            "Exosomas: Productos que contienen vesículas extracelulares o componentes derivados de procesos biotecnológicos, utilizados con fines estéticos según las características y autorización correspondiente del producto."
+                        },
+                        ParrafosFinales = new[] { "La aplicación podrá realizarse mediante la técnica indicada por el profesional, según el producto, la zona a tratar y la evaluación previa." }
+                    },
+                    new()
+                    {
+                        Titulo = "Finalidad y resultados esperados",
+                        Parrafos = new[]
+                        {
+                            "Declaro comprender que estos procedimientos tienen una finalidad estética y que buscan mejorar determinados aspectos de la calidad cutánea. Los resultados son variables y dependen de las características individuales, el producto utilizado y la respuesta de cada paciente.",
+                            "Se me ha informado que los resultados no son inmediatos ni están garantizados y que pueden requerirse varias sesiones. Estos tratamientos no reemplazan procedimientos médicos ni garantizan resultados específicos."
+                        }
+                    },
+                    new()
+                    {
+                        Titulo = "Riesgos y posibles complicaciones",
+                        Parrafos = new[] { "Se me ha informado que pueden presentarse efectos secundarios y complicaciones, entre ellos:" },
+                        Vinetas = new[]
+                        {
+                            "Enrojecimiento, inflamación, ardor y sensibilidad local.",
+                            "Dolor o molestias durante y después de la aplicación.",
+                            "Hematomas, pequeños sangrados o edema.",
+                            "Picazón o reacciones de hipersensibilidad al producto.",
+                            "Infección en la zona de aplicación.",
+                            "Formación de pequeños nódulos o irregularidades cutáneas.",
+                            "Alteraciones pigmentarias o inflamación prolongada.",
+                            "Resultados estéticos insatisfactorios o ausencia del efecto esperado."
+                        },
+                        ParrafosFinales = new[] { "Comprendo que los riesgos pueden variar dependiendo del producto utilizado, su composición, vía de administración y características individuales." }
+                    },
+                    new()
+                    {
+                        Titulo = "Declaración y autorización",
+                        Parrafos = new[]
+                        {
+                            "Declaro haber recibido información clara y suficiente sobre el tratamiento seleccionado, sus características, finalidad, beneficios esperados, limitaciones, riesgos y posibles complicaciones.",
+                            "Declaro haber informado de manera veraz mis antecedentes de salud, alergias, medicamentos, tratamientos actuales y cualquier condición médica relevante.",
+                            "Confirmo que he podido realizar todas las preguntas necesarias y que estas han sido respondidas satisfactoriamente. " + RetirarConsentimiento,
+                            "Por medio de este documento, autorizo voluntariamente la realización del tratamiento estético seleccionado, comprendiendo y aceptando las condiciones anteriormente señaladas."
+                        }
+                    }
+                }
             }
         };
 
@@ -175,6 +437,8 @@ namespace Fimel.Site.Services
         /// </summary>
         public static string RenderCuerpo(Tipo tipo, Datos d)
         {
+            if (tipo.Secciones.Length > 0) return RenderCuerpoSecciones(tipo, d);
+
             var sb = new StringBuilder();
             sb.Append($"<h1>{E(tipo.Titulo)}</h1>");
             sb.Append("<p class=\"declaracion\">");
@@ -205,6 +469,51 @@ namespace Fimel.Site.Services
             return sb.ToString();
         }
 
+        /// <summary>Formato de los consentimientos estéticos: identificación del paciente y secciones numeradas.</summary>
+        private static string RenderCuerpoSecciones(Tipo tipo, Datos d)
+        {
+            var sb = new StringBuilder();
+            sb.Append($"<h1>{E(tipo.Titulo)}</h1>");
+            if (!string.IsNullOrWhiteSpace(tipo.Subtitulo))
+                sb.Append($"<p class=\"subtitulo\">{E(tipo.Subtitulo)}</p>");
+
+            sb.Append("<div class=\"identificacion\"><h2>Identificación del paciente</h2>");
+            sb.Append($"<p>Nombre completo: {Campo(d.Paciente, "largo")}</p>");
+            sb.Append($"<p>RUT: {Campo(d.Rut)} &nbsp; Fecha: {Campo(d.Fecha, "corto")}</p>");
+            if (tipo.Opciones.Length > 0)
+            {
+                sb.Append($"<p class=\"lbl-opciones\">{E(tipo.EtiquetaOpciones)}:</p><ul class=\"opciones\">");
+                foreach (string o in tipo.Opciones)
+                {
+                    bool marcada = d.Opciones.Any(x => string.Equals(x?.Trim(), o, StringComparison.OrdinalIgnoreCase));
+                    sb.Append($"<li><span class=\"casilla\">{(marcada ? "X" : "&nbsp;")}</span> {E(o)}</li>");
+                }
+                sb.Append("</ul>");
+            }
+            if (!string.IsNullOrWhiteSpace(tipo.EtiquetaDispositivo))
+                sb.Append($"<p>{E(tipo.EtiquetaDispositivo)}: {Campo(d.Dispositivo, "largo")}</p>");
+            sb.Append("</div>");
+
+            int n = 1;
+            foreach (Seccion s in tipo.Secciones)
+            {
+                sb.Append($"<div class=\"seccion\"><h2>{n++}. {E(s.Titulo)}</h2>");
+                foreach (string p in s.Parrafos) sb.Append($"<p>{E(p)}</p>");
+                if (s.Vinetas.Length > 0)
+                {
+                    sb.Append("<ul class=\"riesgos\">");
+                    foreach (string v in s.Vinetas) sb.Append("<li>").Append(E(v)).Append("</li>");
+                    sb.Append("</ul>");
+                }
+                foreach (string p in s.ParrafosFinales) sb.Append($"<p>{E(p)}</p>");
+                sb.Append("</div>");
+            }
+
+            if (!string.IsNullOrWhiteSpace(d.Observaciones))
+                sb.Append($"<div class=\"observaciones\"><span class=\"lbl\">Observaciones:</span><div class=\"texto\">{E(d.Observaciones)}</div></div>");
+            return sb.ToString();
+        }
+
         public static string RenderEncabezado(string? logoBase64, string? institucion, string urlSitio)
         {
             string logoUrl = string.IsNullOrEmpty(logoBase64)
@@ -227,8 +536,13 @@ namespace Fimel.Site.Services
             string etiquetaProfesional = string.IsNullOrWhiteSpace(titulo) || titulo.Contains("matr", StringComparison.OrdinalIgnoreCase)
                 ? "Matrona/ón" : titulo;
 
+            // Si firmó un representante legal en un documento que no trae su línea, se agrega igual.
+            IEnumerable<string> firmas = firmaRepresentante && !tipo.Firmas.Contains("representante")
+                ? tipo.Firmas.Append("representante")
+                : tipo.Firmas;
+
             var sb = new StringBuilder("<table class=\"firmas\"><tr>");
-            foreach (string f in tipo.Firmas)
+            foreach (string f in firmas)
             {
                 switch (f)
                 {
@@ -240,7 +554,7 @@ namespace Fimel.Site.Services
                         break;
                     case "usuaria":
                         sb.Append($"<td><div class=\"firma-espacio\">{(firmado && !firmaRepresentante ? Img(c.FirmaPaciente) : "")}</div>" +
-                                  "<div class=\"firma-linea\">Firma Usuaria/o/e</div>" +
+                                  $"<div class=\"firma-linea\">{E(tipo.EtiquetaFirmaPaciente)}</div>" +
                                   $"<div class=\"firma-detalle\">{E(c.NombrePaciente)}</div>" +
                                   $"<div class=\"firma-detalle\">{E(c.RutPaciente)}</div></td>");
                         break;
@@ -292,7 +606,7 @@ namespace Fimel.Site.Services
             return "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\">" +
                    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
                    $"<title>{E(tipo.Titulo)}</title>" +
-                   $"<link rel=\"stylesheet\" href=\"{E(urlSitio)}css/consentimiento.css?v=3\">" +
+                   $"<link rel=\"stylesheet\" href=\"{E(urlSitio)}css/consentimiento.css?v=4\">" +
                    "</head><body" + (c.Estado == "Firmado" ? " class=\"firmado\"" : "") + ">" + barra + "<div class=\"page\">" +
                    RenderEncabezado(logoBase64, c.NombreInstitucion, urlSitio) +
                    (c.HtmlCuerpo ?? "") +

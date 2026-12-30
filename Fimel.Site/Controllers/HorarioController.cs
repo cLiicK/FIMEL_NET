@@ -439,13 +439,13 @@ namespace Fimel.Site.Controllers
                 string rutFormateado = Utileria.FormatearRutSinDv(rut); // "12.345.678-9" (incluye el DV)
                 vm.UrlFichaPaciente = Url.Action("FichaPaciente", "Pacientes", new { p = rutFormateado });
                 vm.UrlNuevaConsulta = Url.Action("NuevaConsulta", "Consulta", new { rut = rutFormateado });
-                try { paciente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rut}"); } catch { }
+                try { paciente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rut}?usuarioId={cita.Usuario?.Id}"); } catch { }
             }
             else
             {
                 vm.UrlFichaPaciente = Url.Action("FichaPaciente", "Pacientes", new { numDoc = cita.NumeroDocumento, tipo = cita.TipoDocumento });
                 vm.UrlNuevaConsulta = Url.Action("NuevaConsulta", "Consulta", new { numDoc = cita.NumeroDocumento, tipo = cita.TipoDocumento });
-                try { paciente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{Uri.EscapeDataString(cita.NumeroDocumento)}"); } catch { }
+                try { paciente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{Uri.EscapeDataString(cita.NumeroDocumento)}?usuarioId={cita.Usuario?.Id}"); } catch { }
             }
 
             vm.PacienteRegistrado = paciente != null && paciente.Id > 0;
@@ -684,11 +684,11 @@ namespace Fimel.Site.Controllers
 
                 if (cita.TipoDocumento == "RUT" && int.TryParse(cita.NumeroDocumento, out int rut))
                 {
-                    try { pacienteExistente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rut}"); } catch { }
+                    try { pacienteExistente = APIBase.Get<Pacientes>($"Pacientes/GetByRut/{rut}?usuarioId={idUsuario}"); } catch { }
                 }
                 else
                 {
-                    try { pacienteExistente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{Uri.EscapeDataString(cita.NumeroDocumento)}"); } catch { }
+                    try { pacienteExistente = APIBase.Get<Pacientes>($"Pacientes/GetByNumeroDocumento/{Uri.EscapeDataString(cita.NumeroDocumento)}?usuarioId={idUsuario}"); } catch { }
                 }
 
                 if (pacienteExistente != null && pacienteExistente.Id > 0)

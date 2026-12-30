@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Fimel.Models
 {
-    public class FimelDbContext : DbContext
+    public class FimelDbContext : DbContext, IDataProtectionKeyContext
     {
         public FimelDbContext(DbContextOptions<FimelDbContext> options) : base(options) { }
 
@@ -29,6 +30,8 @@ namespace Fimel.Models
         public DbSet<HorarioBloqueado> HorariosBloqueados { get; set; }
         public DbSet<Cita> Citas { get; set; }
         public DbSet<ConfiguracionUsuario> ConfiguracionesUsuario { get; set; }
+        // Claves de Data Protection del Site (cifran la cookie de sesión); persistidas para sobrevivir reciclajes del app pool
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
         public DbSet<PlantillaConsulta> PlantillasConsulta { get; set; }
         public DbSet<ExamenPaciente> ExamenesPaciente { get; set; }
         public DbSet<PlantillaInforme> PlantillasInforme { get; set; }
@@ -49,10 +52,13 @@ namespace Fimel.Models
         public DbSet<SuscripcionUsuario> SuscripcionesUsuario { get; set; }
         public DbSet<PagoSuscripcion> PagosSuscripcion { get; set; }
         public DbSet<ConsentimientoFirma> ConsentimientosFirma { get; set; }
+        public DbSet<EncuestaAtencion> EncuestasAtencion { get; set; }
+        public DbSet<PerfilPublico> PerfilesPublicos { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Consultas>().ToTable("Consultas");
             modelBuilder.Entity<Pacientes>().ToTable("Pacientes");
+            modelBuilder.Entity<Pacientes>().HasIndex(p => new { p.IdInstitucion, p.Rut });
             modelBuilder.Entity<Usuarios>().ToTable("Usuarios", t => t.ExcludeFromMigrations());
 
             modelBuilder.Entity<Usuarios>()
@@ -94,6 +100,14 @@ namespace Fimel.Models
                 .WithMany(c => c.TiposExamen)
                 .HasForeignKey(t => t.CategoriaExamenId);
             modelBuilder.Entity<Recordatorio>().ToTable("Recordatorios");
+            modelBuilder.Entity<EncuestaAtencion>().ToTable("EncuestasAtencion");
+            modelBuilder.Entity<EncuestaAtencion>().HasIndex(x => x.Token).IsUnique();
+            modelBuilder.Entity<EncuestaAtencion>().HasIndex(x => new { x.IdProfesional, x.FechaRespuesta });
+            modelBuilder.Entity<EncuestaAtencion>().HasIndex(x => new { x.IdInstitucion, x.FechaRespuesta });
+            modelBuilder.Entity<PerfilPublico>().ToTable("PerfilesPublicos");
+            modelBuilder.Entity<PerfilPublico>().HasIndex(x => x.Slug).IsUnique();
+            modelBuilder.Entity<PerfilPublico>().HasIndex(x => x.IdUsuario).IsUnique();
+            modelBuilder.Entity<PerfilPublico>().HasIndex(x => new { x.Publicado, x.Comuna });
 
             modelBuilder.Entity<Modulos>().ToTable("Modulos");
 

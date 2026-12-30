@@ -107,6 +107,7 @@ namespace Fimel.Site.Controllers
         // Es pública y sin sesión; la API verifica todo consultando a Flow, así que el aviso en sí no cambia nada por su cuenta.
         [HttpPost]
         [IgnoreAntiforgeryToken]
+        [Fimel.Site.Filters.PermitirSinSesion]
         public ActionResult NotificacionFlow(string? token)
         {
             if (!Habilitada)
@@ -129,6 +130,7 @@ namespace Fimel.Site.Controllers
         // Viene desde otro sitio, así que no depende de la sesión ni del antiforgery: el token se verifica con Flow en la API.
         [AcceptVerbs("GET", "POST")]
         [IgnoreAntiforgeryToken]
+        [Fimel.Site.Filters.PermitirSinSesion]
         public ActionResult RetornoFlow(string? token)
         {
             if (string.IsNullOrWhiteSpace(token))

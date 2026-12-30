@@ -1,0 +1,12 @@
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Confirmación de cuenta | Fimel";
+    bool ok = ViewBag.Ok == true;
+}
+<div class="container py-5">
+    <div class="pub-card mx-auto text-center" style="max-width: 560px">
+        <div style="font-size: 44px; color: @(ok ? "#1e8a4c" : "#e05d5d")"><i class="fas @(ok ? "fa-circle-check" : "fa-circle-exclamation")"></i></div>
+        <p class="mt-2">@ViewBag.Mensaje</p>
+        <a class="pub-btn text-decoration-none d-inline-block" href="@Url.Action("Login", "Login")">Iniciar sesión</a>
+    </div>
+</div>

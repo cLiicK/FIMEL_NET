@@ -1,0 +1,115 @@
+@model Fimel.Site.Controllers.ProfesionalesController.DirectorioVM
+@{
+    Layout = "_LayoutPublico";
+    string tituloBusqueda = string.Join(" en ", new[] { Model.Q, Model.Comuna }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    ViewData["Title"] = string.IsNullOrEmpty(tituloBusqueda) ? "Encuentra tu profesional de la salud | Fimel" : $"{tituloBusqueda} | Profesionales Fimel";
+    ViewData["Description"] = "Busca profesionales de la salud por especialidad y comuna, revisa sus prestaciones y las opiniones de sus pacientes.";
+    var cultura = new System.Globalization.CultureInfo("es-CL");
+
+    string UrlPagina(int pagina) => Url.Action("Index", "Profesionales", new { q = Model.Q, comuna = Model.Comuna, pagina })!;
+}
+
+<section class="pub-buscador">
+    <div class="container">
+        <h1 class="mb-3">Encuentra tu profesional de la salud</h1>
+        <form method="get" action="@Url.Action("Index", "Profesionales")" class="row g-2">
+            <div class="col-md-6">
+                <input class="form-control form-control-lg" name="q" value="@Model.Q" placeholder="Especialidad, tema o nombre (ej: matrona, ansiedad)" aria-label="Especialidad, tema o nombre">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select form-select-lg" name="comuna" aria-label="Comuna">
+                    <option value="">Todas las comunas</option>
+                    @foreach (var c in Model.Comunas)
+                    {
+                        <option value="@c" selected="@(c == Model.Comuna)">@c</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-light btn-lg fw-semibold" type="submit"><i class="fas fa-magnifying-glass me-1"></i> Buscar</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<div class="container py-4">
+    @if (!Model.Resultados.Any())
+    {
+        <div class="pub-card text-center">
+            <p class="mb-1">No encontramos profesionales con esa búsqueda.</p>
+            <p class="pub-muted mb-0">Prueba con otra especialidad o con todas las comunas.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var p in Model.Resultados)
+        {
+            string nombre = p.NombreMostrar ?? "Profesional";
+            string iniciales = string.Concat(nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => char.ToUpper(x[0])));
+            var temas = (p.Temas ?? "").Split(',').Select(t => t.Trim()).Where(t => t.Length > 0).Take(5).ToList();
+            <div class="pub-card">
+                <a class="pub-resultado" href="@Url.Content($"~/p/{p.Slug}")">
+                    @if (p.TieneFoto)
+                    {
+                        <img class="pub-foto pub-foto-sm" src="@Url.Content($"~/p/{p.Slug}/foto")" alt="@nombre" loading="lazy">
+                    }
+                    else
+                    {
+                        <div class="pub-foto-iniciales pub-foto-sm">@iniciales</div>
+                    }
+                    <div class="flex-grow-1">
+                        <div class="pub-resultado-nombre">@nombre</div>
+                        <div class="fw-semibold">@string.Join(" · ", new[] { p.Profesion, p.Especialidad }.Where(s => !string.IsNullOrWhiteSpace(s)))</div>
+                        <div class="pub-muted small">
+                            @if (!string.IsNullOrEmpty(p.Comuna))
+                            {
+                                <span><i class="fas fa-location-dot me-1"></i>@p.Comuna</span>
+                            }
+                            @if (p.Online)
+                            {
+                                <span class="ms-2"><i class="fas fa-video me-1"></i>Videoconsulta</span>
+                            }
+                        </div>
+                        <div class="mt-1">
+                            @if (p.TotalOpiniones > 0)
+                            {
+                                int llenas = (int)Math.Round(p.PromedioCalificacion ?? 0);
+                                <span class="pub-estrellas">@(new string('★', llenas))<span class="vacia">@(new string('★', 5 - llenas))</span></span>
+                                <strong class="ms-1">@((p.PromedioCalificacion ?? 0).ToString("0.0", cultura))</strong>
+                                <span class="pub-muted small">· @p.TotalOpiniones @(p.TotalOpiniones == 1 ? "opinión" : "opiniones")</span>
+                            }
+                            else
+                            {
+                                <span class="pub-muted small">Aún sin opiniones</span>
+                            }
+                        </div>
+                        @if (temas.Any())
+                        {
+                            <div class="mt-2">
+                                @foreach (var t in temas)
+                                {
+                                    <span class="pub-chip">@t</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </a>
+            </div>
+        }
+
+        <div class="d-flex justify-content-between mt-3">
+            @if (Model.Pagina > 1)
+            {
+                <a class="pub-btn-borde text-decoration-none" href="@UrlPagina(Model.Pagina - 1)"><i class="fas fa-angle-left me-1"></i> Anteriores</a>
+            }
+            else
+            {
+                <span></span>
+            }
+            @if (Model.HayMas)
+            {
+                <a class="pub-btn-borde text-decoration-none" href="@UrlPagina(Model.Pagina + 1)">Siguientes <i class="fas fa-angle-right ms-1"></i></a>
+            }
+        </div>
+    }
+</div>

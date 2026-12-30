@@ -10,6 +10,7 @@ namespace Fimel.Site.Controllers
     /// Página pública (sin sesión) donde la paciente firma un consentimiento desde su celular,
     /// a la que llega escaneando el QR que se muestra en la consulta.
     /// </summary>
+    [Fimel.Site.Filters.PermitirSinSesion]
     public class ConsentimientoController : Controller
     {
         private readonly APIClient _api;

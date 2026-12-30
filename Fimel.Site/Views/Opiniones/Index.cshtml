@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "Opiniones";
+    bool esAdministrador = ViewBag.EsAdministrador == true;
+    bool esGratuito = ViewBag.EsGratuito == true;
+}
+
+<input type="hidden" id="hdnURL_ObtenerResumen" value='@Url.Action("ObtenerResumen", "Opiniones")' />
+<input type="hidden" id="hdnURL_CambiarEncuestaAutomatica" value='@Url.Action("CambiarEncuestaAutomatica", "Opiniones")' />
+<input type="hidden" id="hdnURL_GenerarLinkOpinion" value='@Url.Action("GenerarLink", "Opiniones")' />
+<input type="hidden" id="hdnIdUsuario" value="@ViewBag.IdUsuario" />
+
+<style>
+    .op-kpi { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 6px rgba(0,0,0,.06); height: 100%; }
+    .op-kpi .valor { font-size: 28px; font-weight: 700; color: #0d86b3; }
+    .op-kpi .etiqueta { font-size: 13px; color: #6c7a89; }
+    .op-estrellas { color: #f5b301; letter-spacing: 1px; white-space: nowrap; }
+    .op-estrellas .vacia { color: #d3d9df; }
+    .op-item { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 6px rgba(0,0,0,.06); margin-bottom: 10px; }
+    .op-item .meta { font-size: 13px; color: #6c7a89; }
+    .op-item .comentario { margin-top: 8px; white-space: pre-wrap; }
+    .op-chip { display: inline-block; font-size: 12px; background: #eef4f8; color: #3b5568; border-radius: 10px; padding: 2px 8px; margin: 6px 6px 0 0; }
+</style>
+
+<div id="content-wrapper" class="container-9">
+    <div class="container mt-3">
+        <div class="row align-items-center mb-3">
+            <div class="col-md-6">
+                <h2 class="colorfimel-blue mb-0">Opiniones de pacientes</h2>
+            </div>
+            <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                <button type="button" class="btn btn-fimel" id="btnLinkGenerico">
+                    <i class="fas fa-link me-1"></i> Crear link para pedir opinión
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            @if (esAdministrador)
+            {
+                <div class="col-md-5">
+                    <label class="form-label" for="selProfesional">Profesional</label>
+                    <select class="form-select" id="selProfesional">
+                        <option value="-1">Mis opiniones</option>
+                        <option value="0">Todos los profesionales de la institución</option>
+                    </select>
+                </div>
+            }
+            <div class="col-md-7 d-flex align-items-end @(esGratuito ? "d-none" : "")">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="chkEncuestaAutomatica">
+                    <label class="form-check-label" for="chkEncuestaAutomatica">
+                        Enviar la encuesta por correo a mis pacientes atendidos (todos los días a las 19:00)
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4"><div class="op-kpi"><div class="valor" id="kpiPromedio">–</div><div class="etiqueta">Calificación promedio</div></div></div>
+            <div class="col-6 col-md-4"><div class="op-kpi"><div class="valor" id="kpiTotal">0</div><div class="etiqueta">Opiniones recibidas</div><div class="etiqueta" id="kpiPendientes"></div></div></div>
+        </div>
+
+        <div id="listaOpiniones"></div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/Site/Opiniones_Link.js" asp-append-version="true"></script>
+    <script src="~/js/Site/Opiniones.js" asp-append-version="true"></script>
+}

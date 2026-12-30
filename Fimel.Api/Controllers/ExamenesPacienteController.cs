@@ -30,7 +30,8 @@ namespace Fimel.Api.Controllers
                         e.NombreArchivo,
                         e.MimeType,
                         e.FechaCreacion,
-                        TieneArchivo = e.ContenidoArchivo != null
+                        e.TamanoBytes,
+                        TieneArchivo = e.ContenidoArchivo != null || e.RutaArchivo != null
                     })
                     .ToList();
 

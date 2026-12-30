@@ -20,10 +20,10 @@ namespace Fimel.Site.Controllers
 
         /// <summary>Arma el consentimiento con los datos de la paciente (desde la API) y del profesional en sesión.</summary>
         private ConsentimientoFirma? ArmarConsentimiento(Usuarios usuario, ConsentimientosInformados.Tipo tipo, int idPaciente,
-            string? fechaConsulta, string? dispositivo, string? observaciones, out string? logoInstitucion)
+            string? fechaConsulta, string? dispositivo, string? observaciones, string? opciones, out string? logoInstitucion)
         {
             logoInstitucion = null;
-            Pacientes? paciente = APIBase.Get<Pacientes>($"Pacientes/{idPaciente}");
+            Pacientes? paciente = APIBase.Get<Pacientes>($"Pacientes/{idPaciente}?usuarioId={usuario.Id}");
             if (paciente == null) return null;
 
             var utileria = new Utileria();
@@ -54,7 +54,9 @@ namespace Fimel.Site.Controllers
                 Fecha = fecha,
                 Profesional = nombreProfesional,
                 Dispositivo = dispositivo?.Trim(),
-                Observaciones = observaciones?.Trim()
+                Observaciones = observaciones?.Trim(),
+                // Casillas marcadas, separadas por "|" desde el JS
+                Opciones = (opciones ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             };
 
             return new ConsentimientoFirma
@@ -78,7 +80,7 @@ namespace Fimel.Site.Controllers
 
         /// <summary>Devuelve el HTML listo para imprimir (se abre en una ventana nueva desde JS).</summary>
         [HttpPost]
-        public IActionResult ConsentimientoImprimible(string tipo, int idPaciente, string? fechaConsulta, string? dispositivo, string? observaciones)
+        public IActionResult ConsentimientoImprimible(string tipo, int idPaciente, string? fechaConsulta, string? dispositivo, string? observaciones, string? opciones)
         {
             try
             {
@@ -88,7 +90,7 @@ namespace Fimel.Site.Controllers
                 var def = ConsentimientosInformados.ObtenerTipo(tipo);
                 if (def == null) return BadRequest("Tipo de consentimiento no válido.");
 
-                ConsentimientoFirma? c = ArmarConsentimiento(usuario, def, idPaciente, fechaConsulta, dispositivo, observaciones, out string? logo);
+                ConsentimientoFirma? c = ArmarConsentimiento(usuario, def, idPaciente, fechaConsulta, dispositivo, observaciones, opciones, out string? logo);
                 if (c == null) return BadRequest("No se encontró a la paciente.");
 
                 string html = ConsentimientosInformados.RenderPagina(def, c, logo, UrlBaseRequest(), imprimirAlCargar: true);
@@ -103,7 +105,7 @@ namespace Fimel.Site.Controllers
 
         /// <summary>Crea un consentimiento pendiente de firma y devuelve el link y el QR para que la paciente firme desde su celular.</summary>
         [HttpPost]
-        public IActionResult CrearConsentimientoQR(string tipo, int idPaciente, string? fechaConsulta, string? dispositivo, string? observaciones)
+        public IActionResult CrearConsentimientoQR(string tipo, int idPaciente, string? fechaConsulta, string? dispositivo, string? observaciones, string? opciones)
         {
             try
             {
@@ -113,7 +115,7 @@ namespace Fimel.Site.Controllers
                 var def = ConsentimientosInformados.ObtenerTipo(tipo);
                 if (def == null) return Json(new { success = false, message = "Tipo de consentimiento no válido." });
 
-                ConsentimientoFirma? c = ArmarConsentimiento(usuario, def, idPaciente, fechaConsulta, dispositivo, observaciones, out _);
+                ConsentimientoFirma? c = ArmarConsentimiento(usuario, def, idPaciente, fechaConsulta, dispositivo, observaciones, opciones, out _);
                 if (c == null) return Json(new { success = false, message = "No se encontró a la paciente." });
 
                 ConsentimientoFirma? creado = APIBase.Post<ConsentimientoFirma>("ConsentimientosFirma", c);

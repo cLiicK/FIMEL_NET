@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using System.Globalization;
 using Fimel.Site.Services;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,7 +25,12 @@ var cultureInfo = new CultureInfo("es-CL");
 CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 
-builder.Services.AddControllersWithViews(o => o.Filters.Add<Fimel.Site.Filters.SuscripcionActivaFilter>())
+builder.Services.AddControllersWithViews(o =>
+{
+    o.Filters.Add<Fimel.Site.Filters.SesionRequeridaFilter>();
+    o.Filters.Add<Fimel.Site.Filters.SuscripcionActivaFilter>();
+    o.Filters.Add<Fimel.Site.Filters.PlanGratuitoFilter>();
+})
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
 
@@ -34,11 +41,17 @@ builder.Services.AddControllers()
         x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     });
 
+// Archivos de pacientes (exámenes): AlmacenamientoArchivos:Proveedor = "R2" los guarda en Cloudflare R2 (bucket privado,
+// llaves en appsettings.Secrets.json); "BaseDatos" (por defecto) los sigue guardando en Base64 en la BD.
+builder.Services.AddSingleton<Fimel.Utils.Almacenamiento.IAlmacenamientoArchivos>(_ =>
+    Fimel.Utils.Almacenamiento.AlmacenamientoArchivos.Crear(builder.Configuration));
+
 builder.Services.AddHostedService<CumpleanosBackgroundService>();
 builder.Services.AddHostedService<ProximoControlBackgroundService>();
 builder.Services.AddHostedService<RecordatorioBackgroundService>();
 builder.Services.AddHostedService<RecordatorioCitaBackgroundService>();
 builder.Services.AddHostedService<SuscripcionesBackgroundService>();
+builder.Services.AddHostedService<EncuestaAtencionBackgroundService>();
 
 builder.Services.AddDistributedSqlServerCache(options =>
 {
@@ -47,9 +60,17 @@ builder.Services.AddDistributedSqlServerCache(options =>
     options.TableName = "SessionCache";
 });
 
+// Claves de Data Protection (cifran la cookie de sesión) en la tabla DataProtectionKeys de la BD Fimel.
+// Sin esto IIS en el hosting compartido las deja en memoria y cada reciclaje del app pool invalida todas las sesiones.
+builder.Services.AddDbContext<Fimel.Models.FimelDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Fimel")));
+builder.Services.AddDataProtection()
+    .SetApplicationName("Fimel.Site")
+    .PersistKeysToDbContext<Fimel.Models.FimelDbContext>();
+
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromHours(4);
+    options.IdleTimeout = TimeSpan.FromHours(8);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });

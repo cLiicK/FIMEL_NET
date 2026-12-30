@@ -7,7 +7,12 @@ namespace Fimel.Site.Services
     public class CumpleanosBackgroundService : BackgroundService
     {
         private readonly ILogger<CumpleanosBackgroundService> _logger;
-        private static readonly IConfiguration _config = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+        // Con el overlay del entorno (appsettings.Testing.json / Production.json): sin él API_URL salía del
+        // appsettings.json base, que apunta a testing, y en producción el servicio consultaba la API de testing.
+        private static readonly IConfiguration _config = new ConfigurationBuilder()
+            .AddJsonFile("appsettings.json")
+            .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"}.json", optional: true)
+            .Build();
         private static readonly APIClient _apiClient = new APIClient(_config["API_URL"]);
 
         private const int HoraEjecucion = 8; // 08:00 AM

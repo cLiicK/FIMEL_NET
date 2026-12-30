@@ -1,0 +1,333 @@
+@model Fimel.Site.Controllers.PerfilController.PerfilVM
+@{
+    Layout = "_LayoutPublico";
+    var p = Model.Perfil;
+    string nombre = p.NombreMostrar ?? "Profesional";
+    string titulo = string.Join(" · ", new[] { p.Profesion, p.Especialidad }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    ViewData["Title"] = $"{nombre}{(string.IsNullOrEmpty(p.Profesion) ? "" : " - " + p.Profesion)}{(string.IsNullOrEmpty(p.Comuna) ? "" : " en " + p.Comuna)} | Fimel";
+    ViewData["Description"] = string.IsNullOrWhiteSpace(p.Descripcion) ? $"{nombre}, {titulo}. Opiniones de pacientes, prestaciones y contacto." : (p.Descripcion.Length > 160 ? p.Descripcion[..157] + "..." : p.Descripcion);
+    string iniciales = string.Concat(nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => char.ToUpper(x[0])));
+    string? telefonoWa = null;
+    if (!string.IsNullOrWhiteSpace(p.Telefono))
+    {
+        var d = new string(p.Telefono.Where(char.IsDigit).ToArray());
+        if (d.Length == 9 && d.StartsWith("9")) d = "56" + d;
+        telefonoWa = d.Length >= 9 ? d : null;
+    }
+    string? urlAgenda = string.IsNullOrEmpty(p.TokenAgenda) ? null : Url.Content($"~/Agendar/{p.TokenAgenda}");
+    var cultura = new System.Globalization.CultureInfo("es-CL");
+
+    string Estrellas(double valor)
+    {
+        int llenas = (int)Math.Round(valor);
+        return new string('★', llenas);
+    }
+    string EstrellasVacias(double valor) => new string('★', 5 - (int)Math.Round(valor));
+    string Precio(PrestacionPerfil s)
+    {
+        if (s.PrecioDesde.HasValue && s.PrecioHasta.HasValue && s.PrecioHasta > s.PrecioDesde)
+            return $"${s.PrecioDesde.Value.ToString("N0", cultura)} - ${s.PrecioHasta.Value.ToString("N0", cultura)}";
+        if (s.PrecioDesde.HasValue) return $"Desde ${s.PrecioDesde.Value.ToString("N0", cultura)}";
+        if (s.PrecioHasta.HasValue) return $"${s.PrecioHasta.Value.ToString("N0", cultura)}";
+        return "Consultar precio";
+    }
+}
+
+@section meta {
+    <meta property="og:title" content="@nombre@(string.IsNullOrEmpty(titulo) ? "" : " - " + titulo)">
+    <meta property="og:type" content="profile">
+    @if (p.TieneFoto)
+    {
+        <meta property="og:image" content="@($"{Context.Request.Scheme}://{Context.Request.Host}{Url.Content($"~/p/{p.Slug}/foto")}")">
+    }
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Encabezado -->
+            <div class="pub-card">
+                <div class="d-flex gap-3 gap-md-4 align-items-center flex-wrap">
+                    @if (p.TieneFoto)
+                    {
+                        <img class="pub-foto" src="@Url.Content($"~/p/{p.Slug}/foto")" alt="@nombre">
+                    }
+                    else
+                    {
+                        <div class="pub-foto-iniciales">@iniciales</div>
+                    }
+                    <div class="flex-grow-1">
+                        <h1 class="h3 mb-1">@nombre</h1>
+                        @if (!string.IsNullOrEmpty(titulo))
+                        {
+                            <div class="fw-semibold">@titulo</div>
+                        }
+                        @if (!string.IsNullOrEmpty(p.Comuna))
+                        {
+                            <div class="pub-muted"><i class="fas fa-location-dot me-1"></i>@p.Comuna@(string.IsNullOrEmpty(p.Region) ? "" : ", " + p.Region)</div>
+                        }
+                        <div class="mt-1">
+                            @if (p.TotalOpiniones > 0)
+                            {
+                                <a href="#opiniones" class="text-decoration-none">
+                                    <span class="pub-estrellas">@Estrellas(p.PromedioCalificacion ?? 0)<span class="vacia">@EstrellasVacias(p.PromedioCalificacion ?? 0)</span></span>
+                                    <strong class="ms-1">@((p.PromedioCalificacion ?? 0).ToString("0.0", cultura))</strong>
+                                    <span class="pub-muted">· @p.TotalOpiniones @(p.TotalOpiniones == 1 ? "opinión" : "opiniones")</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="pub-muted">Aún sin opiniones</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                    @if (urlAgenda != null)
+                    {
+                        <a class="pub-btn flex-grow-1 text-center text-decoration-none" href="@urlAgenda"><i class="fas fa-calendar-check me-1"></i> Agendar hora</a>
+                    }
+                    <a class="@(urlAgenda == null ? "pub-btn" : "pub-btn-borde") flex-grow-1 text-center text-decoration-none" href="#contacto"><i class="fas fa-paper-plane me-1"></i> Contactar</a>
+                </div>
+            </div>
+
+            <!-- Sobre mí -->
+            @if (!string.IsNullOrWhiteSpace(p.Descripcion) || !string.IsNullOrWhiteSpace(p.Formacion) || Model.Temas.Any() || !string.IsNullOrWhiteSpace(p.AtiendeA))
+            {
+                <div class="pub-card">
+                    <h2>Sobre mí</h2>
+                    @if (!string.IsNullOrWhiteSpace(p.Descripcion))
+                    {
+                        <p style="white-space: pre-line">@p.Descripcion</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(p.Formacion))
+                    {
+                        <h3 class="h6 fw-bold mt-3">Formación y experiencia</h3>
+                        <p style="white-space: pre-line" class="mb-2">@p.Formacion</p>
+                    }
+                    @if (Model.Temas.Any())
+                    {
+                        <h3 class="h6 fw-bold mt-3">Temas que atiende</h3>
+                        <div>
+                            @foreach (var t in Model.Temas)
+                            {
+                                <span class="pub-chip">@t</span>
+                            }
+                        </div>
+                    }
+                    <div class="row mt-2 g-3">
+                        @if (!string.IsNullOrWhiteSpace(p.AtiendeA))
+                        {
+                            <div class="col-sm-6">
+                                <h3 class="h6 fw-bold">Pacientes que atiende</h3>
+                                <div><i class="fas fa-user me-1 pub-muted"></i>@p.AtiendeA</div>
+                            </div>
+                        }
+                        @if (p.Presencial || p.Online)
+                        {
+                            <div class="col-sm-6">
+                                <h3 class="h6 fw-bold">Modalidad</h3>
+                                @if (p.Presencial)
+                                {
+                                    <div><i class="fas fa-house-medical me-1 pub-muted"></i>Presencial</div>
+                                }
+                                @if (p.Online)
+                                {
+                                    <div><i class="fas fa-video me-1 pub-muted"></i>Videoconsulta</div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Prestaciones -->
+            @if (Model.Prestaciones.Any())
+            {
+                <div class="pub-card">
+                    <h2>Prestaciones y precios</h2>
+                    @foreach (var s in Model.Prestaciones)
+                    {
+                        <div class="pub-prestacion">
+                            <div>
+                                <div class="fw-semibold">@s.Nombre</div>
+                                <div class="pub-muted small">
+                                    @Precio(s)
+                                    @if (!string.IsNullOrEmpty(s.Modalidad))
+                                    {
+                                        <span> · @(s.Modalidad == "Ambas" ? "Presencial y online" : s.Modalidad)</span>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(s.Detalle))
+                                {
+                                    <div class="small mt-1">@s.Detalle</div>
+                                }
+                            </div>
+                            @if (urlAgenda != null)
+                            {
+                                <div><a class="pub-btn-borde btn-sm text-decoration-none text-nowrap" href="@urlAgenda">Agendar</a></div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Dónde atiende y contacto -->
+            <div class="pub-card" id="contacto">
+                <h2>Dónde atiende y contacto</h2>
+                @if (!string.IsNullOrWhiteSpace(p.Direccion))
+                {
+                    <div class="mb-2"><i class="fas fa-location-dot me-2 pub-muted"></i>@p.Direccion@(string.IsNullOrEmpty(p.Comuna) ? "" : ", " + p.Comuna)</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(p.FormasPago))
+                {
+                    <div class="mb-2"><i class="fas fa-credit-card me-2 pub-muted"></i>Formas de pago: @p.FormasPago</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(p.Telefono))
+                {
+                    <div class="mb-2">
+                        <i class="fas fa-phone me-2 pub-muted"></i>
+                        <span id="telOculto">@(p.Telefono.Length > 4 ? p.Telefono[..4] + "..." : p.Telefono)</span>
+                        <a href="#" id="btnMostrarTelefono" class="ms-1" data-tel="@p.Telefono">Mostrar número</a>
+                        @if (telefonoWa != null)
+                        {
+                            <a class="ms-3" target="_blank" rel="noopener" href="https://wa.me/@telefonoWa"><i class="fab fa-whatsapp me-1"></i>WhatsApp</a>
+                        }
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(p.EmailContacto))
+                {
+                    <div class="mb-2"><i class="fas fa-envelope me-2 pub-muted"></i><a href="mailto:@p.EmailContacto">@p.EmailContacto</a></div>
+                }
+                @if (string.IsNullOrWhiteSpace(p.Direccion) && string.IsNullOrWhiteSpace(p.Telefono) && string.IsNullOrWhiteSpace(p.EmailContacto))
+                {
+                    <div class="pub-muted">El profesional aún no agregó sus datos de contacto.</div>
+                }
+            </div>
+
+            <!-- Opiniones -->
+            <div class="pub-card" id="opiniones">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <h2 class="mb-0">Opiniones</h2>
+                    <button type="button" class="pub-btn-borde" data-bs-toggle="modal" data-bs-target="#modalOpinar"><i class="fas fa-star me-1"></i> Añadir tu opinión</button>
+                </div>
+                @if (p.TotalOpiniones > 0)
+                {
+                    <div class="mb-3">
+                        <span class="pub-estrellas fs-5">@Estrellas(p.PromedioCalificacion ?? 0)<span class="vacia">@EstrellasVacias(p.PromedioCalificacion ?? 0)</span></span>
+                        <strong class="ms-1">@((p.PromedioCalificacion ?? 0).ToString("0.0", cultura))</strong>
+                        <span class="pub-muted">· @p.TotalOpiniones @(p.TotalOpiniones == 1 ? "opinión" : "opiniones")</span>
+                    </div>
+                }
+                @if (!Model.Opiniones.Any())
+                {
+                    <p class="pub-muted mb-0">Todavía no hay opiniones. ¿Te atendiste con @nombre? Cuéntanos cómo te fue.</p>
+                }
+                @foreach (var o in Model.Opiniones)
+                {
+                    <div class="pub-opinion">
+                        <div class="d-flex justify-content-between flex-wrap gap-2">
+                            <div>
+                                <strong>@o.Autor</strong>
+                                @if (o.Verificada)
+                                {
+                                    <span class="pub-badge-verificada ms-1" title="La opinión viene de una atención registrada en Fimel"><i class="fas fa-circle-check me-1"></i>Atención verificada</span>
+                                }
+                            </div>
+                            <span class="pub-estrellas">@(new string('★', o.Calificacion))<span class="vacia">@(new string('★', 5 - o.Calificacion))</span></span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(o.Comentario))
+                        {
+                            <div class="mt-1" style="white-space: pre-line">@o.Comentario</div>
+                        }
+                        <div class="pub-muted small mt-1">@o.Fecha.ToString("d 'de' MMMM 'de' yyyy", cultura)</div>
+                    </div>
+                }
+                <p class="pub-muted small mt-3 mb-0"><i class="fas fa-shield-halved me-1"></i>Cada opinión está ligada a un correo confirmado o a una atención registrada. Los profesionales no pueden modificarlas ni pagar para eliminarlas.</p>
+            </div>
+        </div>
+
+        <!-- Lateral -->
+        <div class="col-lg-4">
+            <div class="pub-sticky">
+                @if (urlAgenda != null)
+                {
+                    <div class="pub-card text-center">
+                        <h2 class="h5">Agenda tu hora en línea</h2>
+                        <p class="pub-muted small">Elige el día y la hora que te acomoden. Recibirás la confirmación por correo.</p>
+                        <a class="pub-btn d-block text-decoration-none" href="@urlAgenda"><i class="fas fa-calendar-check me-1"></i> Ver horas disponibles</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="pub-card">
+                        <h2 class="h5">Contacta a @(nombre.Split(' ')[0])</h2>
+                        <p class="pub-muted small mb-3">Este profesional aún no tiene agenda en línea. Puedes escribirle o llamarle directamente.</p>
+                        <a class="pub-btn d-block text-center text-decoration-none" href="#contacto">Ver datos de contacto</a>
+                    </div>
+                }
+                <div class="pub-card small pub-muted">
+                    <i class="fas fa-user-doctor me-1"></i> ¿Eres profesional de la salud? <a href="@Url.Action("Index", "Registro")">Crea tu perfil gratis</a> y recibe opiniones de tus pacientes.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: añadir opinión -->
+<div class="modal fade" id="modalOpinar" tabindex="-1" aria-labelledby="tituloOpinar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="formOpinar" method="post" action="@Url.Content($"~/p/{p.Slug}/opinar")">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloOpinar">Tu opinión sobre @nombre</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small pub-muted">Te enviaremos un correo con el link para calificar con estrellas y dejar un comentario. Así confirmamos que cada opinión es de una persona real.</p>
+                <div class="mb-3">
+                    <label class="form-label" for="opNombre">Tu nombre</label>
+                    <input class="form-control" id="opNombre" name="nombre" maxlength="200" required autocomplete="name">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="opEmail">Tu correo</label>
+                    <input class="form-control" id="opEmail" name="email" type="email" maxlength="200" required autocomplete="email">
+                </div>
+                <div style="position:absolute; left:-5000px" aria-hidden="true">
+                    <input type="text" name="sitioWeb" tabindex="-1" autocomplete="off">
+                </div>
+                <p class="small pub-muted mb-0">Podrás responder de forma anónima. No publicamos tu correo.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="pub-btn" id="btnEnviarOpinar">Enviarme el link</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $('#btnMostrarTelefono').on('click', function (e) {
+            e.preventDefault();
+            $('#telOculto').text($(this).data('tel'));
+            $(this).remove();
+        });
+
+        $('#formOpinar').on('submit', function (e) {
+            e.preventDefault();
+            const $btn = $('#btnEnviarOpinar').prop('disabled', true);
+            $.post(this.action, $(this).serialize())
+                .done(function (r) {
+                    if (r && r.success) {
+                        bootstrap.Modal.getInstance(document.getElementById('modalOpinar')).hide();
+                        Swal.fire('Revisa tu correo', r.message, 'success');
+                        $('#formOpinar')[0].reset();
+                    } else {
+                        Swal.fire('', (r && r.message) || 'No pudimos procesar tu solicitud.', 'warning');
+                    }
+                })
+                .fail(function () { Swal.fire('Error', 'No pudimos procesar tu solicitud. Intenta nuevamente.', 'error'); })
+                .always(function () { $btn.prop('disabled', false); });
+        });
+    </script>
+}

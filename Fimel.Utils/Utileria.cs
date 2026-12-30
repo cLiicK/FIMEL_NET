@@ -32,9 +32,11 @@ namespace Fimel.Utils
     {
         // appsettings.Secrets.json (opcional, no va a git) sobrescribe valores sensibles como SMTP_Config:Contrasena.
         // Se busca junto a la app publicada (servidor) y en la carpeta del proyecto (local: Fimel.Site\appsettings.Secrets.json,
-        // que no se copia a bin).
+        // que no se copia a bin). appsettings.{Entorno}.json se aplica igual que en los controllers, para que API_URL
+        // apunte a la API del entorno publicado (antes se leía solo el appsettings.json base).
         private static IConfiguration config = new ConfigurationBuilder()
             .AddJsonFile("appsettings.json")
+            .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"}.json", optional: true)
             .AddJsonFile("appsettings.Secrets.json", optional: true)
             .AddJsonFile(new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Directory.GetCurrentDirectory()),
                 "appsettings.Secrets.json", optional: true, reloadOnChange: false)
@@ -134,6 +136,8 @@ namespace Fimel.Utils
         {
             string usuario = config["SMTP_Config:Usuario"];
             if (string.IsNullOrWhiteSpace(usuario)) usuario = config["SMTP_Config:Correo"];
+            if (string.IsNullOrWhiteSpace(config["SMTP_Config:Contrasena"]))
+                Logger.Log("SMTP_Config:Contrasena está vacía: falta en appsettings.Secrets.json del Site. El servidor rechazará el envío ('Relay is not allowed').");
 
             return new SmtpClient(config["SMTP_Config:Domain"], Convert.ToInt32(config["SMTP_Config:Port"]))
             {

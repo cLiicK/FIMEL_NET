@@ -51,12 +51,15 @@ namespace Fimel.Site.Controllers
             try
             {
                 Usuarios usuario = new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
+                if (usuario == null)
+                    return Json(new { success = false, sesionExpirada = true, message = "Tu sesión expiró. Vuelve a iniciar sesión e intenta de nuevo." });
+
                 config.Usuario = usuario;
 
                 ConfiguracionUsuario? configPost = APIBase.Post<ConfiguracionUsuario>($"ConfiguracionesUsuario", config);
 
                 if (configPost == null)
-                    return Json(new { success = true, message = "Error interno al guardar configuración..." });
+                    return Json(new { success = false, message = "Error interno al guardar configuración..." });
 
                 return Json(new { success = true, message = "Configuración Guardada!" });
             }
@@ -72,9 +75,14 @@ namespace Fimel.Site.Controllers
             try
             {
                 Usuarios usuario = new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
+                if (usuario == null)
+                    return Json(new { success = false, sesionExpirada = true, message = "Tu sesión expiró. Vuelve a iniciar sesión e intenta de nuevo." });
+
                 config.Usuario = usuario;
 
                 ConfiguracionUsuario? configPut = APIBase.Put<ConfiguracionUsuario>($"ConfiguracionesUsuario/{id}", config);
+                if (configPut == null)
+                    return Json(new { success = false, message = "Error al actualizar configuración." });
 
                 if (!string.IsNullOrWhiteSpace(email))
                 {

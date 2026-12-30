@@ -1,0 +1,135 @@
+@model Fimel.Models.RegistroProfesional
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Crea tu perfil profesional gratis | Fimel";
+    ViewData["Description"] = "Crea gratis tu perfil profesional en Fimel: publica tus prestaciones y recibe opiniones de tus pacientes.";
+    string[] regiones = {
+        "Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso", "Metropolitana de Santiago",
+        "Libertador General Bernardo O'Higgins", "Maule", "Ñuble", "Biobío", "La Araucanía", "Los Ríos", "Los Lagos",
+        "Aysén del General Carlos Ibáñez del Campo", "Magallanes y de la Antártica Chilena"
+    };
+    string rutMostrar = Model.Rut.HasValue ? $"{Model.Rut}-{Model.Dv}" : "";
+}
+
+<div class="container py-4">
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-5 order-lg-2">
+            <div class="pub-card">
+                <h1 class="h4" style="color: var(--pub-azul)">Tu perfil profesional, gratis</h1>
+                <ul class="list-unstyled mb-0 mt-3">
+                    <li class="mb-2"><i class="fas fa-circle-check me-2" style="color:#1e8a4c"></i>Una página propia con tus prestaciones, precios y datos de contacto.</li>
+                    <li class="mb-2"><i class="fas fa-circle-check me-2" style="color:#1e8a4c"></i>Opiniones verificadas de tus pacientes con estrellas.</li>
+                    <li class="mb-2"><i class="fas fa-circle-check me-2" style="color:#1e8a4c"></i>Apareces en el directorio de Fimel por especialidad y comuna.</li>
+                    <li><i class="fas fa-circle-check me-2" style="color:#1e8a4c"></i>Cuando quieras, pasa a la cuenta completa: ficha clínica, agenda en línea, recetas y más.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-7 order-lg-1">
+            <form class="pub-card" method="post" action="@Url.Content("~/registro")" id="formRegistro" novalidate>
+                @Html.AntiForgeryToken()
+                <h2>Crea tu cuenta</h2>
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger py-2">@ViewBag.Error</div>
+                }
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="Nombres">Nombres *</label>
+                        <input class="form-control" id="Nombres" name="Nombres" value="@Model.Nombres" maxlength="100" required autocomplete="given-name">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="ApellidoPaterno">Apellido paterno *</label>
+                        <input class="form-control" id="ApellidoPaterno" name="ApellidoPaterno" value="@Model.ApellidoPaterno" maxlength="100" required autocomplete="family-name">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="ApellidoMaterno">Apellido materno</label>
+                        <input class="form-control" id="ApellidoMaterno" name="ApellidoMaterno" value="@Model.ApellidoMaterno" maxlength="100">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="rutCompleto">RUT</label>
+                        <input class="form-control" id="rutCompleto" name="rutCompleto" value="@rutMostrar" maxlength="12" placeholder="12.345.678-5">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="Profesion">Profesión *</label>
+                        <input class="form-control" id="Profesion" name="Profesion" value="@Model.Profesion" maxlength="100" required placeholder="Ej: Matrona, Psicóloga, Nutricionista" list="listaProfesiones">
+                        <datalist id="listaProfesiones">
+                            <option value="Matrona"></option><option value="Matrón"></option><option value="Médico"></option><option value="Médica"></option>
+                            <option value="Psicólogo"></option><option value="Psicóloga"></option><option value="Nutricionista"></option><option value="Kinesiólogo"></option>
+                            <option value="Kinesióloga"></option><option value="Enfermera"></option><option value="Enfermero"></option><option value="Fonoaudióloga"></option>
+                            <option value="Terapeuta ocupacional"></option><option value="Odontólogo"></option><option value="Odontóloga"></option><option value="Tecnólogo médico"></option>
+                        </datalist>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="Especialidad">Especialidad</label>
+                        <input class="form-control" id="Especialidad" name="Especialidad" value="@Model.Especialidad" maxlength="200" placeholder="Ej: Ginecología, Salud mental">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="Region">Región</label>
+                        <select class="form-select" id="Region" name="Region">
+                            <option value="">Selecciona</option>
+                            @foreach (var r in regiones)
+                            {
+                                <option value="@r" selected="@(r == Model.Region)">@r</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="Comuna">Comuna</label>
+                        <input class="form-control" id="Comuna" name="Comuna" value="@Model.Comuna" maxlength="100" placeholder="Ej: Providencia">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="Email">Correo *</label>
+                        <input class="form-control" id="Email" name="Email" type="email" value="@Model.Email" maxlength="200" required autocomplete="email">
+                        <div class="form-text">Será tu usuario para ingresar.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="Telefono">Teléfono</label>
+                        <input class="form-control" id="Telefono" name="Telefono" value="@Model.Telefono" maxlength="30" placeholder="+56 9 1234 5678" autocomplete="tel">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="Password">Contraseña *</label>
+                        <input class="form-control" id="Password" name="Password" type="password" minlength="8" required autocomplete="new-password">
+                        <div class="form-text">Mínimo 8 caracteres.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="password2">Repite la contraseña *</label>
+                        <input class="form-control" id="password2" name="password2" type="password" minlength="8" required autocomplete="new-password">
+                    </div>
+                    <div style="position:absolute; left:-5000px" aria-hidden="true">
+                        <input type="text" name="sitioWeb" tabindex="-1" autocomplete="off">
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="aceptaTerminos" name="aceptaTerminos" value="true" required>
+                            <label class="form-check-label small" for="aceptaTerminos">
+                                Acepto que mi perfil profesional y las opiniones de mis pacientes se publiquen en Fimel, y que Fimel me contacte por correo o teléfono.
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-12 d-grid">
+                        <button class="pub-btn" type="submit">Crear mi perfil gratis</button>
+                    </div>
+                    <div class="col-12 text-center small">¿Ya tienes cuenta? <a href="@Url.Action("Login", "Login")">Inicia sesión</a></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $('#formRegistro').on('submit', function (e) {
+            const faltan = $(this).find('[required]').filter(function () {
+                return this.type === 'checkbox' ? !this.checked : !this.value.trim();
+            });
+            let mensaje = '';
+            if (faltan.length) mensaje = 'Completa los campos obligatorios (*) y acepta la publicación del perfil.';
+            else if ($('#Password').val().length < 8) mensaje = 'La contraseña debe tener al menos 8 caracteres.';
+            else if ($('#Password').val() !== $('#password2').val()) mensaje = 'Las contraseñas no coinciden.';
+            if (mensaje) {
+                e.preventDefault();
+                Swal.fire('', mensaje, 'warning');
+            }
+        });
+    </script>
+}

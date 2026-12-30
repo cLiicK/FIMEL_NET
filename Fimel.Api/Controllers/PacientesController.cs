@@ -16,12 +16,30 @@ namespace Fimel.Api.Controllers
             db = context;
         }
 
+        /// <summary>
+        /// Acota los pacientes a la institución del usuario indicado: cada institución tiene su propia ficha del paciente
+        /// y no ve las fichas (ni consultas, exámenes, documentos, etc.) de otra institución.
+        /// Sin usuarioId no se acota (uso interno, p.ej. servicios de cumpleaños). Si el usuario no tiene institución,
+        /// solo ve los pacientes que creó él mismo.
+        /// </summary>
+        private IQueryable<Pacientes> AcotarAInstitucion(IQueryable<Pacientes> query, int? usuarioId)
+        {
+            if (!usuarioId.HasValue || usuarioId <= 0)
+                return query;
+
+            int? idInstitucion = db.Usuarios.Where(u => u.Id == usuarioId).Select(u => u.IdInstitucion).FirstOrDefault();
+
+            return idInstitucion.HasValue
+                ? query.Where(x => x.IdInstitucion == idInstitucion)
+                : query.Where(x => x.IdInstitucion == null && x.UsuarioCreacion == usuarioId);
+        }
+
         [HttpGet("{id}")]
-        public IActionResult Get(int id)
+        public IActionResult Get(int id, [FromQuery] int? usuarioId)
         {
             try
             {
-                Pacientes? paciente = db.Pacientes.Where(x => x.Id == id && x.Vigente == "S").FirstOrDefault();
+                Pacientes? paciente = AcotarAInstitucion(db.Pacientes, usuarioId).Where(x => x.Id == id && x.Vigente == "S").FirstOrDefault();
 
                 if (paciente == null)
                     return NotFound();
@@ -37,11 +55,11 @@ namespace Fimel.Api.Controllers
 
         [HttpGet]
         [Route("GetByRut/{rut}")]
-        public IActionResult GetByRut(int rut)
+        public IActionResult GetByRut(int rut, [FromQuery] int? usuarioId)
         {
             try
             {
-                Pacientes? paciente = db.Pacientes.Where(x => x.Rut == rut && x.Vigente == "S").FirstOrDefault();
+                Pacientes? paciente = AcotarAInstitucion(db.Pacientes, usuarioId).Where(x => x.Rut == rut && x.Vigente == "S").FirstOrDefault();
 
                 if (paciente == null)
                     return NotFound();
@@ -57,11 +75,11 @@ namespace Fimel.Api.Controllers
 
         [HttpGet]
         [Route("GetByNumeroDocumento/{numDoc}")]
-        public IActionResult GetByNumeroDocumento(string numDoc)
+        public IActionResult GetByNumeroDocumento(string numDoc, [FromQuery] int? usuarioId)
         {
             try
             {
-                Pacientes? paciente = db.Pacientes.Where(x => x.NumeroDocumento == numDoc && x.Vigente == "S").FirstOrDefault();
+                Pacientes? paciente = AcotarAInstitucion(db.Pacientes, usuarioId).Where(x => x.NumeroDocumento == numDoc && x.Vigente == "S").FirstOrDefault();
 
                 if (paciente == null)
                     return NotFound();
@@ -81,16 +99,8 @@ namespace Fimel.Api.Controllers
         {
             try
             {
-                List<Usuarios> _usuarios = db.Usuarios.Where(t => t.IdInstitucion == institucionId && t.Vigente == "S").ToList();
+                List<Pacientes> pacientes = db.Pacientes.Where(t => t.IdInstitucion == institucionId && t.Vigente == "S").ToList();
 
-                if (_usuarios.Count == 0)
-                    return NotFound();
-
-                List<Pacientes> pacientes = new List<Pacientes>();
-                foreach (var usuario in _usuarios)
-                {
-                    pacientes.AddRange(db.Pacientes.Where(t => t.UsuarioCreacion == usuario.Id && t.Vigente == "S").ToList());
-                }
                 if (pacientes.Count == 0)
                     return NotFound();
 
@@ -113,8 +123,8 @@ namespace Fimel.Api.Controllers
 
                 query = query.Where(x => x.Vigente == "S");
 
-                if(q.UsuarioId.HasValue && q.UsuarioId > 0)
-                    query = query.Where(x => x.UsuarioCreacion == q.UsuarioId);
+                // Todos los pacientes de la institución del usuario (no solo los que creó él)
+                query = AcotarAInstitucion(query, q.UsuarioId);
 
                 if (q.FechaConsultaDesde.HasValue)
                     query = query.Where(x => x.FechaCreacion >= q.FechaConsultaDesde);
@@ -200,6 +210,10 @@ namespace Fimel.Api.Controllers
             {
                 paciente.Vigente = "S";
                 paciente.FechaCreacion = DateTime.Now;
+
+                // La ficha queda en la institución de quien la crea
+                if (!paciente.IdInstitucion.HasValue && paciente.UsuarioCreacion.HasValue)
+                    paciente.IdInstitucion = db.Usuarios.Where(u => u.Id == paciente.UsuarioCreacion).Select(u => u.IdInstitucion).FirstOrDefault();
 
                 db.Pacientes.Add(paciente);
                 db.SaveChanges();

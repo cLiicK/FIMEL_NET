@@ -13,6 +13,11 @@
     {
         fechaConsulta = Model.Consulta.FechaCreacion.HasValue ? Model.Consulta.FechaCreacion.Value.ToString("dd-MM-yyyy") : string.Empty;
     }
+    // Hora de la consulta para la receta / orden: FechaConsulta suele venir sin hora, en ese caso se usa la de creación
+    DateTime? fechaHoraConsulta = Model.Consulta.FechaConsulta.HasValue && Model.Consulta.FechaConsulta.Value.TimeOfDay != TimeSpan.Zero
+        ? Model.Consulta.FechaConsulta
+        : Model.Consulta.FechaCreacion;
+    string horaConsulta = fechaHoraConsulta.HasValue ? fechaHoraConsulta.Value.ToString("HH:mm") : string.Empty;
     string fechaProximoControl = Model.Consulta.FechaProximoControl.HasValue ? Model.Consulta.FechaProximoControl.Value.ToString("dd-MM-yyyy") : string.Empty;
 }
 
@@ -24,6 +29,11 @@
 <input type="hidden" id="hdnRutPaciente" value='@rutCompleto' />
 <input type="hidden" id="hdnEdadPaciente" value='@(edad.HasValue ? edad.ToString() : "")' />
 <input type="hidden" id="hdnFechaConsulta" value='@fechaConsulta' />
+<input type="hidden" id="hdnHoraConsulta" value='@horaConsulta' />
+<input type="hidden" id="hdnTituloProfesional" value='@ViewBag.TituloProfesional' />
+<input type="hidden" id="hdnLogoInstitucion" value='@ViewBag.LogoInstitucion' />
+<input type="hidden" id="hdnFirmaProfesional" value='@ViewBag.FirmaProfesional' />
+<input type="hidden" id="hdnRutProfesional" value='@ViewBag.RutProfesional' />
 <input type="hidden" id="hdnRecetaJson" value="@(Model.Consulta.Receta ?? "")" />
 <input type="hidden" id="hdnURL_GetSugerenciasExamen" value='@Url.Action("GetSugerencias", "Examenes")' />
 <input type="hidden" id="hdnOrdenExamenesJson" value="@(Model.Consulta.OrdenExamenes ?? "")" />
