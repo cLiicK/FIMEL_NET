@@ -1382,8 +1382,27 @@ var ModuloConsulta = (function () {
         },
 
         CambiarTipoConsentimiento: function () {
-            var placeholder = $('#comboTipoConsentimiento option:selected').data('placeholder') || 'Ej: T de Cobre, Mirena';
+            var $opt = $('#comboTipoConsentimiento option:selected');
+            var placeholder = $opt.data('placeholder') || 'Ej: T de Cobre, Mirena';
             $('#inputDispositivoConsentimiento').attr('placeholder', placeholder);
+
+            // Campo de texto libre: cada consentimiento define su etiqueta; sin etiqueta no se pide
+            var etiqueta = $opt.val() ? ($opt.attr('data-etiqueta') || '') : 'Dispositivo / marca';
+            $('#lblDispositivoConsentimiento').text(etiqueta);
+            $('#divDispositivoConsentimiento').toggle(etiqueta !== '');
+            if (etiqueta === '') $('#inputDispositivoConsentimiento').val('');
+
+            // Casillas (p.ej. tratamiento a realizar)
+            var opciones = ($opt.attr('data-opciones') || '').split('|').filter(function (o) { return o; });
+            var $lista = $('#listaOpcionesConsentimiento').empty();
+            opciones.forEach(function (o, i) {
+                var id = 'chkOpcionConsentimiento' + i;
+                $lista.append($('<div class="form-check form-check-inline"></div>')
+                    .append($('<input type="checkbox" class="form-check-input chk-opcion-consentimiento">').attr('id', id).val(o))
+                    .append($('<label class="form-check-label small"></label>').attr('for', id).text(o)));
+            });
+            $('#lblOpcionesConsentimiento').text($opt.attr('data-etiqueta-opciones') || '');
+            $('#divOpcionesConsentimiento').toggle(opciones.length > 0);
         },
 
         // Datos que se envían al servidor; el nombre, RUT y domicilio los toma el servidor desde la ficha.
@@ -1402,7 +1421,8 @@ var ModuloConsulta = (function () {
                 idPaciente: idPacienteConsultaActual,
                 fechaConsulta: $('#inputFechaConsulta').val() || '',
                 dispositivo: ($('#inputDispositivoConsentimiento').val() || '').trim(),
-                observaciones: ($('#inputObservacionesConsentimiento').val() || '').trim()
+                observaciones: ($('#inputObservacionesConsentimiento').val() || '').trim(),
+                opciones: $('.chk-opcion-consentimiento:checked').map(function () { return this.value; }).get().join('|')
             };
         },
 
@@ -1427,6 +1447,11 @@ var ModuloConsulta = (function () {
         FirmarConsentimientoQR: function (btn) {
             var datos = ModuloConsulta.DatosConsentimiento();
             if (!datos) return;
+            // En la firma digital no se pueden marcar casillas a mano
+            if ($('.chk-opcion-consentimiento').length > 0 && !datos.opciones) {
+                Swal.fire('Falta el tratamiento', 'Marque ' + ($('#lblOpcionesConsentimiento').text() || 'una opción').toLowerCase() + ' antes de enviar a firma.', 'warning');
+                return;
+            }
 
             ModuloConsulta.DetenerEsperaConsentimiento();
             if (btn) $(btn).prop('disabled', true);
