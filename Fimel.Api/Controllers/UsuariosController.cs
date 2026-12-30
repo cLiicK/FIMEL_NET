@@ -85,12 +85,20 @@ namespace Fimel.Api.Controllers
                     .Where(p => perfilIds.Contains(p.Id) && p.Vigente == "S")
                     .ToList();
 
-                usuario.ModulosVisibles = db.ModuloPerfil
+                var modulos = db.ModuloPerfil
                     .Where(mp => perfilIds.Contains(mp.PerfilId) && mp.Vigente == "S")
                     .Join(db.Modulos.Where(m => m.Vigente == "S"), mp => mp.ModuloId, m => m.Id, (mp, m) => m)
                     .Distinct()
-                    .OrderBy(m => m.Orden)
                     .ToList();
+
+                // Grupos del menú: se agregan los que contienen algún módulo visible (un grupo sin módulos no se muestra)
+                var idsModulos = modulos.Select(m => m.Id).ToList();
+                var idsGrupos = modulos.Where(m => m.IdPadre != null).Select(m => m.IdPadre!.Value).Distinct().ToList();
+                var grupos = db.Modulos
+                    .Where(m => idsGrupos.Contains(m.Id) && !idsModulos.Contains(m.Id) && m.Vigente == "S")
+                    .ToList();
+
+                usuario.ModulosVisibles = modulos.Concat(grupos).OrderBy(m => m.Orden).ToList();
 
                 return Ok(usuario);
             }

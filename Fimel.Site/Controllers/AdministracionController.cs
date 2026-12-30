@@ -300,6 +300,45 @@ namespace Fimel.Site.Controllers
         }
 
         [HttpPost]
+        public ActionResult _CrearGrupoModulo(string nombre, int orden)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(nombre))
+                    return Json(new { success = false, message = "Escribe el nombre del grupo." });
+
+                Modulos? creado = APIBase.Post<Modulos, object>($"Modulos/Grupo?nombre={Uri.EscapeDataString(nombre.Trim())}&orden={orden}", new { });
+                if (creado == null)
+                    return Json(new { success = false, message = "Error al crear el grupo." });
+
+                return Json(new { success = true, data = creado });
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"Error _CrearGrupoModulo: {ex}");
+                return Json(new { success = false, message = "Error al crear el grupo." });
+            }
+        }
+
+        [HttpPost]
+        public ActionResult _AsignarGrupoModulo(int idModulo, int idPadre)
+        {
+            try
+            {
+                Modulos? actualizado = APIBase.Put<Modulos>($"Modulos/{idModulo}/Padre/{idPadre}", new Modulos());
+                if (actualizado == null)
+                    return Json(new { success = false, message = "No se pudo cambiar el grupo." });
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"Error _AsignarGrupoModulo: {ex}");
+                return Json(new { success = false, message = "No se pudo cambiar el grupo." });
+            }
+        }
+
+        [HttpPost]
         public ActionResult _AsignarModuloPerfil(int idModulo, int idPerfil)
         {
             try

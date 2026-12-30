@@ -114,14 +114,59 @@
                     <span>Inicio</span>
                 </a>
             </li>
-            @if (usuarioConectado?.ModulosVisibles != null)
+            @{
+                // Menú en dos niveles: un grupo es un módulo sin Controller; sus hijos apuntan a él con IdPadre.
+                // Grupo sin hijos visibles: no se muestra. Grupo con un solo hijo: el hijo va como enlace directo.
+                var visibles = usuarioConectado?.ModulosVisibles ?? new List<Modulos>();
+                string ctrlActual = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+                string accActual = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+                // Activo: el módulo de la misma acción; si no hay, el primero del mismo controller (p.ej. DetallePaciente → Ficha paciente)
+                var moduloActivo = visibles.FirstOrDefault(m => m.Controller == ctrlActual && m.Accion == accActual)
+                    ?? visibles.Where(m => !string.IsNullOrEmpty(m.Controller) && m.Controller == ctrlActual).OrderBy(m => m.Orden).FirstOrDefault();
+                Func<Modulos, bool> esActivo = m => moduloActivo != null && m.Id == moduloActivo.Id;
+                var idsVisibles = visibles.Select(m => m.Id).ToHashSet();
+                var hijosPorGrupo = visibles
+                    .Where(m => m.IdPadre != null && !string.IsNullOrEmpty(m.Controller))
+                    .GroupBy(m => m.IdPadre!.Value)
+                    .ToDictionary(g => g.Key, g => g.OrderBy(x => x.Orden).ToList());
+                var raiz = visibles
+                    .Where(m => m.IdPadre == null || !idsVisibles.Contains(m.IdPadre.Value))
+                    .OrderBy(m => m.Orden)
+                    .ToList();
+            }
+            @foreach (var modulo in raiz)
             {
-                foreach (var modulo in usuarioConectado.ModulosVisibles.OrderBy(m => m.Orden))
+                if (hijosPorGrupo.TryGetValue(modulo.Id, out var hijos) && hijos.Count > 1)
                 {
-                    <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == modulo.Controller ? "active" : "")"
-                           aria-current="page" href="@Url.Action(modulo.Accion, modulo.Controller)">
+                    bool abierto = hijos.Any(esActivo);
+                    <li class="nav-item nav-grupo">
+                        <button type="button" class="nav-link btn-grupo @(abierto ? "con-activo" : "collapsed")"
+                                data-bs-toggle="collapse" data-bs-target="#menuGrupo@(modulo.Id)"
+                                aria-expanded="@(abierto ? "true" : "false")" aria-controls="menuGrupo@(modulo.Id)">
                             <span>@modulo.Nombre</span>
+                            <i class="fas fa-chevron-right chevron-grupo" aria-hidden="true"></i>
+                        </button>
+                        <ul class="collapse submenu-grupo @(abierto ? "show" : "")" id="menuGrupo@(modulo.Id)">
+                            @foreach (var hijo in hijos)
+                            {
+                                <li>
+                                    <a class="nav-link @(esActivo(hijo) ? "active" : "")" href="@Url.Action(hijo.Accion, hijo.Controller)"
+                                       aria-current="@(esActivo(hijo) ? "page" : null)">
+                                        <span>@hijo.Nombre</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    var destino = hijos != null && hijos.Count == 1 ? hijos[0] : modulo;
+                    if (string.IsNullOrEmpty(destino.Controller)) { continue; }
+                    <li class="nav-item">
+                        <a class="nav-link @(esActivo(destino) ? "active" : "")" href="@Url.Action(destino.Accion, destino.Controller)"
+                           aria-current="@(esActivo(destino) ? "page" : null)">
+                            <span>@destino.Nombre</span>
                         </a>
                     </li>
                 }

@@ -849,3 +849,27 @@ main {
 
   .div-logo img { width: 55%; }
 }
+
+/* MENÚ EN DOS NIVELES: grupos plegables (Modulos.IdPadre) */
+.sidebar { overflow-y: auto; overflow-x: hidden; padding-bottom: 0; flex-shrink: 0; }
+.sidebar .footer-sidebar { position: sticky; bottom: 0; margin-top: auto; flex-shrink: 0; }
+.sidebar .btn-grupo {
+  width: calc(100% - 10px);
+  margin: 0 5px 5px 5px;
+  padding: 10px 15px;
+  border: 0;
+  background: transparent;
+  color: #707070;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.sidebar .btn-grupo:hover { color: #0E96CC; background-color: #F2FAFD; border-radius: 30px; }
+.sidebar .btn-grupo:focus-visible { outline: 2px solid #0E96CC; border-radius: 30px; }
+.sidebar .btn-grupo.con-activo { color: #0E96CC; font-weight: 600; }
+.sidebar .chevron-grupo { font-size: 11px; transform: rotate(90deg); transition: transform 0.2s ease; }
+.sidebar .btn-grupo.collapsed .chevron-grupo { transform: rotate(0deg); }
+.sidebar .submenu-grupo { list-style: none; padding: 4px 0; margin: 0 10px 6px; background-color: #FAFDFE; border-radius: 16px; }
+.sidebar .submenu-grupo li a { font-size: 14px; padding: 8px 12px; margin: 0 4px 2px 4px; }
+@media (prefers-reduced-motion: reduce) { .sidebar .chevron-grupo { transition: none; } }

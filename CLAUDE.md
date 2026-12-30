@@ -71,6 +71,9 @@ APIBase.Delete<bool>($"Pacientes/{id}");
   Usuarios usuario = new Utileria().ObtenerSesion(HttpContext.Session.GetString("UsuarioConectado"));
   ```
 
+### Menú lateral (dos niveles)
+El menú sale de `Modulos` + `ModuloPerfil` según los perfiles del usuario y se carga al iniciar sesión en `Usuarios.ModulosVisibles` (`UsuariosController.GetByNombreUsuario`); un cambio se ve recién al volver a iniciar sesión. Un **grupo** es una fila de `Modulos` sin `Controller`/`Accion`; sus módulos apuntan a él con `IdPadre`. La API agrega a `ModulosVisibles` los grupos que tienen algún módulo visible, y `_Layout.cshtml` arma el árbol: grupo sin módulos no se muestra, grupo con un solo módulo va como enlace directo, y el grupo de la página actual se abre solo (collapse de Bootstrap). Los grupos se crean y asignan en `Administracion/Modulos`.
+
 ### Entidades heredadas
 `LayerSuperType` es la clase base de la mayoría de modelos: tiene `Id`, `Vigente` (soft-delete) y `FechaCreacion`.
 

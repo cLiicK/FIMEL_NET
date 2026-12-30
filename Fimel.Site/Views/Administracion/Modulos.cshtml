@@ -5,6 +5,8 @@
 <input type="hidden" id="hdnURL_ObtenerMatriz" value='@Url.Action("_ObtenerMatriz", "Administracion")' />
 <input type="hidden" id="hdnURL_AsignarModuloPerfil" value='@Url.Action("_AsignarModuloPerfil", "Administracion")' />
 <input type="hidden" id="hdnURL_QuitarModuloPerfil" value='@Url.Action("_QuitarModuloPerfil", "Administracion")' />
+<input type="hidden" id="hdnURL_CrearGrupoModulo" value='@Url.Action("_CrearGrupoModulo", "Administracion")' />
+<input type="hidden" id="hdnURL_AsignarGrupoModulo" value='@Url.Action("_AsignarGrupoModulo", "Administracion")' />
 
 <div id="content-wrapper" class="container-9">
     <div class="row">
@@ -13,7 +15,12 @@
                 <div class="row align-items-center">
                     <div class="col">
                         <h2 class="colorfimel-blue">Módulos ↔ Perfiles</h2>
-                        <p class="text-muted small">Marca qué perfiles pueden ver cada módulo en el menú.</p>
+                        <p class="text-muted small">Marca qué perfiles pueden ver cada módulo y en qué grupo del menú aparece. Un grupo se muestra solo si el perfil ve alguno de sus módulos; si ve uno solo, ese módulo sale directo, sin grupo. Los cambios se ven al volver a iniciar sesión.</p>
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="ModuloAdminModulos.NuevoGrupo()">
+                            <i class="fas fa-folder-plus"></i> Nuevo grupo
+                        </button>
                     </div>
                 </div>
             </div>
