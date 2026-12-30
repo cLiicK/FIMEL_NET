@@ -32,7 +32,6 @@ WHERE NOT EXISTS (SELECT 1 FROM Modulos m WHERE m.Nombre = v.Nombre AND m.Contro
 INSERT INTO Modulos (Nombre, Controller, Accion, Orden, Vigente, FechaCreacion, IdPadre)
 SELECT v.Nombre, v.C, v.A, 0, ''S'', GETDATE(), NULL
 FROM (VALUES (N''Historial de pacientes'', ''Pacientes'', ''HistorialPacientes''),
-             (N''Historial de consultas'', ''Consulta'', ''HistorialConsultas''),
              (N''Usuarios'', ''Administracion'', ''Usuarios''),
              (N''Instituciones'', ''Administracion'', ''Instituciones''),
              (N''Módulos'', ''Administracion'', ''Modulos''),
@@ -44,7 +43,6 @@ WHERE NOT EXISTS (SELECT 1 FROM Modulos m WHERE m.Controller = v.C AND m.Accion 
 INSERT INTO ModuloPerfil (ModuloId, PerfilId, Vigente, FechaCreacion)
 SELECT DISTINCT n.Id, mp.PerfilId, ''S'', GETDATE()
 FROM (VALUES (''Pacientes'', ''HistorialPacientes'', ''Pacientes'', ''FichaPaciente''),
-             (''Consulta'', ''HistorialConsultas'', ''Consulta'', ''NuevaConsulta''),
              (''Administracion'', ''Usuarios'', ''Administracion'', ''Index''),
              (''Administracion'', ''Instituciones'', ''Administracion'', ''Index''),
              (''Administracion'', ''Modulos'', ''Administracion'', ''Index''),
@@ -61,7 +59,6 @@ FROM Modulos m
 JOIN (VALUES (''Pacientes'', ''FichaPaciente'', N''Pacientes'', 0),
              (''Pacientes'', ''HistorialPacientes'', N''Pacientes'', 1),
              (''Consulta'', ''NuevaConsulta'', N''Pacientes'', 2),
-             (''Consulta'', ''HistorialConsultas'', N''Pacientes'', 3),
              (''MiPerfil'', ''Index'', N''Presencia online'', 1),
              (''Opiniones'', ''Index'', N''Presencia online'', 2),
              (''Administracion'', ''Usuarios'', N''Administración'', 1),
